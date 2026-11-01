@@ -32,8 +32,8 @@ class RRTNode(Node):
         self.declare_parameter('wheelbase', 1.58) # m
         self.declare_parameter('step_size', 0.2) # m
         self.declare_parameter('sample_radius_centerline', 1.35)
-        self.declare_parameter('max_iter', 600)
-        self.declare_parameter('num_trees', 1)
+        self.declare_parameter('max_iter', 1000)
+        self.declare_parameter('num_trees', 2)
         self.declare_parameter('last_point', 4)
         self.declare_parameter('centerline_topic', '/track/centerline')
         self.declare_parameter('cones_topic', '/fsds/testing_only/track')
@@ -502,7 +502,7 @@ class RRTNode(Node):
 
         # 1. Tree Marker (Line List)
         tree_marker = self._make_marker("rrt_tree", 0, Marker.LINE_LIST,
-                                        (0.6, 0.1, 0.8, 0.6), (0.02,), now, lifetime_msg)
+                                        (0.6, 0.1, 0.8, 0.8), (0.02,), now, lifetime_msg)
         for node in nodes:
             if node.parent is not None:
                 gx1, gy1 = self.to_global(node.parent.x, node.parent.y)
@@ -514,7 +514,7 @@ class RRTNode(Node):
         # 1b. Tree Nodes Marker (Points, light blue)
         if nodes:
             tree_nodes_marker = self._make_marker("rrt_tree_nodes", 15, Marker.POINTS,
-                                                  (0.6, 0.1, 0.8, 0.2), (0.12, 0.12), now, lifetime_msg)
+                                                  (0.6, 0.1, 0.8, 0.7), (0.12, 0.12), now, lifetime_msg)
             for node in nodes:
                 gx, gy = self.to_global(node.x, node.y)
                 tree_nodes_marker.points.append(Point(x=float(gx), y=float(gy), z=0.0))
@@ -523,7 +523,7 @@ class RRTNode(Node):
         # 1c. Sampled Points Marker (Points, semi-transparent orange)
         if samples:
             samples_marker = self._make_marker("rrt_samples", 20, Marker.POINTS,
-                                               (1.0, 0.4, 0.0, 0.2), (0.15, 0.08), now, lifetime_msg)
+                                               (1.0, 0.4, 0.0, 0.7), (0.15, 0.08), now, lifetime_msg)
             for sx, sy in samples:
                 gx, gy = self.to_global(sx, sy)
                 samples_marker.points.append(Point(x=float(gx), y=float(gy), z=0.0))
@@ -559,13 +559,6 @@ class RRTNode(Node):
             goal_marker.action = Marker.DELETE
         marker_array.markers.append(goal_marker)
 
-        # 4. Centerline Marker (Line Strip, Red)
-        if self.centerline:
-            cl_marker = self._make_marker("centerline_ref", 3, Marker.LINE_STRIP,
-                                          (1.0, 0.0, 0.0, 0.8), (0.05,), now, lifetime_msg)
-            for cx, cy in self.centerline:
-                cl_marker.points.append(Point(x=float(cx), y=float(cy), z=0.0))
-            marker_array.markers.append(cl_marker)
 
         # 4b. Blue Boundary Marker (Line Strip, Blue)
         if self.last_blue_boundary:

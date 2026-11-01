@@ -20,7 +20,6 @@ setup(
     tests_require=['pytest'],
     entry_points={
         'console_scripts': [
-            'drive_forward = driverless.drive_forward:main',
             'centerline_node = driverless.path_planning.centerline_node:main',
             'rrt_node = driverless.path_planning.rrt_node:main',
             'pure_pursuit = driverless.controller.pure_pursuit:main',
