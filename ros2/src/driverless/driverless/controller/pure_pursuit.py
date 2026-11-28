@@ -144,6 +144,7 @@ class PurePursuitNode(Node):
         self.car_viz_pub = self.create_publisher(Marker, '/viz/car_model', 10)
         self.tf_broadcaster = TransformBroadcaster(self)
         self.create_timer(1.0 / self.get_parameter('rate').value, self.control_loop)
+        self.create_timer(1.0, self.publish_car_model)  # 1 Hz: basta per RViz avviato dopo il nodo
         self.get_logger().info("Pure Pursuit (testing dei planner) avviato.")
 
     def param(self, name):
@@ -169,7 +170,7 @@ class PurePursuitNode(Node):
         p = msg.pose.pose
         self.pose = (p.position.x, p.position.y, yaw_from_quat(p.orientation))
         self.speed = math.hypot(msg.twist.twist.linear.x, msg.twist.twist.linear.y)
-        self.publish_car_viz(msg)
+        self.publish_car_tf(msg)
 
     # ------------------------------------------------------------------ controllo
 
@@ -224,8 +225,8 @@ class PurePursuitNode(Node):
         m.color.r, m.color.g, m.color.b, m.color.a = 1.0, 0.0, 1.0, 0.9
         self.look_pub.publish(m)
 
-    def publish_car_viz(self, msg):
-        """TF fsds/map -> fsds/FSCar per RViz e sagoma dell'auto."""
+    def publish_car_tf(self, msg):
+        """TF fsds/map -> fsds/FSCar a ogni odometria: e' lui a muovere la sagoma in RViz."""
         t = TransformStamped()
         t.header.stamp = msg.header.stamp
         t.header.frame_id = 'fsds/map'
@@ -236,16 +237,17 @@ class PurePursuitNode(Node):
         t.transform.rotation = msg.pose.pose.orientation
         self.tf_broadcaster.sendTransform(t)
 
+    def publish_car_model(self):
+        """Sagoma dell'auto, fissa in fsds/FSCar: frame_locked la fa seguire il TF a ogni frame di RViz."""
         m = Marker()
-        m.header.stamp = msg.header.stamp
-        m.header.frame_id = 'fsds/FSCar'
+        m.header.frame_id = 'fsds/FSCar'  # stamp 0: RViz usa l'ultimo TF disponibile
         m.ns, m.id, m.type, m.action = 'car', 0, Marker.CUBE, Marker.ADD
+        m.frame_locked = True
         m.scale.x, m.scale.y, m.scale.z = 2.0, 1.2, 0.6
         m.pose.position.x, m.pose.position.z = 0.75, 0.3
         m.pose.orientation.w = 1.0
         m.color.r, m.color.g, m.color.b, m.color.a = 1.0, 0.3, 0.0, 0.8
         self.car_viz_pub.publish(m)
-
 
 def main(args=None):
     rclpy.init(args=args)
