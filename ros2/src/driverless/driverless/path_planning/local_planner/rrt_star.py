@@ -196,13 +196,15 @@ class RRTStar:
     def _dist_to_goal_line(self,x,y):
         """
         Calculates the shortest distance from a point (x, y) to the goal line segment.
-        If the point is past the goal line, it returns 0.0.
+        If the point is past the goal line and alongside the segment, it returns 0.0.
         """
         # 1. Calcola il punto più vicino sul segmento goal_line
+        on_segment = False
         if self.goal_len_sq == 0:
             dist_seg = math.hypot(x - self.ax,y - self.ay)
         else:
             t = ((x - self.ax) * self.goal_dx + (y - self.ay) * self.goal_dy) / self.goal_len_sq
+            on_segment = 0.0 <= t <= 1.0
             t = max(0.0,min(1.0,t))
             proj_x = self.ax + t * self.goal_dx
             proj_y = self.ay + t * self.goal_dy
@@ -212,8 +214,9 @@ class RRTStar:
         wx = x - self.goal_mx
         wy = y - self.goal_my
 
-        # Prodotto scalare per determinare se il punto è oltre la linea
-        if (wx * self.goal_nx + wy * self.goal_ny) > 0:
+        # Oltre la linea e di fianco al segmento: un punto oltre il prolungamento della goal line
+        # e' fuori pista, non al traguardo
+        if on_segment and (wx * self.goal_nx + wy * self.goal_ny) > 0:
             return 0.0
 
         return dist_seg
@@ -273,8 +276,12 @@ class RRTStar:
         goal_nodes = [node for node in self.node_list if node.dist_to_goal <= 0]
 
         if goal_nodes:
-            # Tra quelli al traguardo, scegliamo quello con il costo minore
-            best_node = min(goal_nodes,key=lambda n: n.cost)
+            # Tra quelli al traguardo, il meno costoso la cui catena dell'albero resta nel corridoio:
+            # e' il path restituito se lo shortcut fallisce. Nessuno: piano fallito
+            goal_nodes.sort(key=lambda n: n.cost)
+            best_node = next((n for n in goal_nodes if self._in_corridor(self._chain_points(n))),None)
+            if best_node is None:
+                return None
         else:
             # Fallback: se nessuno ha raggiunto il traguardo, prendiamo il più vicino
             best_node = min(self.node_list,key=lambda n: n.dist_to_goal)
@@ -679,6 +686,15 @@ class RRTStar:
                 T.cost = self.terminal_lateral_weight * (i * self.terminal_spacing) ** 2
                 out.append(T)
         return out
+
+    @staticmethod
+    def _chain_points(node: Node):
+        """Punti della catena dell'albero dalla radice a node (radice esclusa: e' la posa di partenza)."""
+        pts = []
+        while node.parent is not None:
+            pts.extend(node.path)
+            node = node.parent
+        return pts
 
     def _in_corridor(self,pts) -> bool:
         """True se tutti i punti stanno entro sample_radius_centerline dalla centerline (la zona che

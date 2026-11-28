@@ -15,7 +15,7 @@ rrt_path_planner:
     lr: 0.745
 
     # --- RRT* ---
-    step_size: 0.7                    # m, con archi esatti 0.2 fa crollare le curve a S
+    step_size: 0.7               # m, con archi esatti 0.2 fa crollare le curve a S
     sample_radius_centerline: 1.4     # m
     max_iter: 1000
     num_trees: 2
@@ -29,7 +29,7 @@ rrt_path_planner:
     path_resolution: 0.3              # m tra due punti del path
 
     # --- Costo ---
-    v_max: 8.5                        # m/s
+    v_max: 10                        # m/s
     mu: 1.0                           # aderenza
     w_curvature: 0.05                 # s/m, peso del comfort
 
@@ -58,7 +58,7 @@ rrt_path_planner:
     # --- Replan ---
     # Il nuovo piano riparte dal punto del piano precedente a questa distanza [m] dalla fine
     # e ne sostituisce la coda
-    replan_overlap: 7.0
+    replan_overlap: 5.0
     # Replan anche quando il path pubblicato davanti all'auto e' piu' corto di questo [m]: in curva
     # il lato interno puo' non mostrare coni nuovi per decine di metri (arresto nel log 23:21)
     min_path_ahead: 10.0

@@ -73,7 +73,7 @@ Segue `/planning/trajectory` e invia i comandi di accelerazione, freno e sterzat
 
 - Pure pursuit calcolato all'asse posteriore (odometria e path arretrati di `lr`), lookahead lungo il path `clip(0.4·v, 2, 5)` m, target oltre la fine del path lungo l'ultimo heading.
 - Velocità dalla curvatura del path: `min(v_max, √(a_lat/|κ|))` con anticipo di frenata (`v_max` 8.5 m/s, `a_lat` e `a_brake` 4 m/s²); freno se il path manca o è vecchio di più di `path_timeout` (2 s).
-- Parametri ROS: `wheelbase`, `max_steering_angle`, `lr`, `lookahead_gain/min/max`, `v_max`, `v_min`, `a_lat`, `a_brake`, `kp_throttle`, `kp_brake`, `path_timeout`, `path_topic` (`/track/centerline` per seguire la centerline), `rate`.
+- Parametri ROS: `wheelbase`, `max_steering_angle`, `lr`, `lookahead_gain/min/max`, `v_max`, `v_min`, `a_lat`, `a_brake`, `kp_throttle`, `kp_brake`, `brake_deadband`, `path_timeout`, `path_topic` (`/track/centerline` per seguire la centerline), `rate`.
 - Diagnostica: errore laterale su `/control/cross_track_error`, punto di lookahead su `/viz/lookahead`.
 - Versione precedente, per confronto: `ros2 run driverless pure_pursuit_old`.
 ```bash
