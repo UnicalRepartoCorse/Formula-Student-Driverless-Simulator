@@ -119,12 +119,15 @@ class PurePursuitNode(Node):
         self.declare_parameter('lookahead_min', 2.0)                 # m
         self.declare_parameter('lookahead_max', 5.0)                 # m
         # Velocita'
-        self.declare_parameter('v_max', 8.5)                         # m/s
+        self.declare_parameter('v_max', 10)                         # m/s
         self.declare_parameter('v_min', 1.0)                         # m/s
         self.declare_parameter('a_lat', 4.0)       # m/s^2, limite del modello cinematico misurato sui log
         self.declare_parameter('a_brake', 4.0)                       # m/s^2, anticipo di frenata
         self.declare_parameter('kp_throttle', 0.4)
         self.declare_parameter('kp_brake', 0.2)
+        # m/s: freno solo oltre questa velocita' in eccesso, sotto si va in folle. Senza, sui rettilinei
+        # acceleratore e freno si alternavano ogni tick (±0.3 m/s, log 2026-11-28 13:15)
+        self.declare_parameter('brake_deadband', 0.5)
         # Sicurezza e ingressi
         self.declare_parameter('path_timeout', 2.0)  # s: oltre, path considerato vecchio e freno
         self.declare_parameter('path_topic', '/planning/trajectory')  # '/track/centerline' per seguire la centerline
@@ -201,8 +204,10 @@ class PurePursuitNode(Node):
         cmd.steering = -float(delta / dmax)  # FSDS: positivo = destra
         if err > 0.0:
             cmd.throttle, cmd.brake = float(min(1.0, self.param('kp_throttle') * err)), 0.0
+        elif err < -self.param('brake_deadband'):
+            cmd.throttle, cmd.brake = 0.0, float(min(1.0, -self.param('kp_brake') * (err + self.param('brake_deadband'))))
         else:
-            cmd.throttle, cmd.brake = 0.0, float(min(1.0, -self.param('kp_brake') * err))
+            cmd.throttle, cmd.brake = 0.0, 0.0
         self.cmd_pub.publish(cmd)
 
         cte = path.cross_track(rear, self.idx)
