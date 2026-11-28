@@ -12,3 +12,16 @@ site
 # compiled python files
 *.pyc
 __pycache__/
+
+# Claude Code working files
+ros2/src/driverless/CLAUDE.md
+ros2/src/driverless/driverless/path_planning/local_planner/CLAUDE.md
+ros2/src/driverless/driverless/path_planning/local_planner/docs/agent/
+
+# colcon output when built from the repo root instead of ros2/
+/build/
+/install/
+/log/
+
+# Planner testing code (evaluator, log tools, prototypes), not pushed
+ros2/src/driverless/sources/

@@ -1,0 +1,92 @@
+# Parametri di rrt_node (local planner RRT*). Formato ROS 2: il nodo legge questo file come default
+# all'avvio; si sovrascrivono con --ros-args -p nome:=valore o --params-file altro.yaml.
+# I tipi contano: un double va scritto con il punto (5.0, non 5).
+rrt_path_planner:
+  ros__parameters:
+    # --- Veicolo ---
+    # Auto URC: passo 1.58 m, carreggiata anteriore 1.27 m, sterzo 120° con rapporto 5:1 -> ruota 24°.
+    # Simulatore FSDS: 21.4° (equivalente a bicicletta, misurato il 2026-11-26).
+    # Duplicati in pure_pursuit: aggiornare entrambi.
+    max_steering_angle: 0.373500459   # rad, = 21.4°
+    wheelbase: 1.58                   # m
+    # Distanza CoG -> asse posteriore. L'odometria FSDS e' al CoG, il modello di RRTStar all'asse
+    # posteriore: la posa viene arretrata di lr, il path pubblicato riportato al CoG.
+    # 0.745 misurato dai log del 2026-11-05 (v_lat = lr * yaw_rate, |a_y| < 4 m/s^2); 0 = come prima
+    lr: 0.745
+
+    # --- RRT* ---
+    step_size: 0.7                    # m, con archi esatti 0.2 fa crollare le curve a S
+    sample_radius_centerline: 1.4     # m
+    max_iter: 1000
+    num_trees: 2
+    # sigma [1/m^2]: |dk| <= sigma * l. Sterzo FSDS misurato 0.95 rad/s verso l'esterno
+    # (2026-11-26): sigma = 0.95 / (1.58 * v), 0.12 a 5 m/s, 0.071 a 8.5 m/s.
+    # Prima 0.4, ottimista
+    max_kappa_rate: 0.1
+    near_radius: 1.0                  # m, raggio dei vicini; <= 0: formula RRT*
+    rewire: false
+    goal_bias: 0.1                    # probabilita' di campionare oltre la goal line
+    path_resolution: 0.3              # m tra due punti del path
+
+    # --- Costo ---
+    v_max: 8.5                        # m/s
+    mu: 1.0                           # aderenza
+    w_curvature: 0.05                 # s/m, peso del comfort
+
+    # --- Shortcut e arrivo ---
+    shortcut: true                    # shortcutting del path finale con archi esatti (toglie le ondulazioni)
+    # Aggancio dello shortcut alla centerline (path = centerline quando fattibile). Spento: la
+    # traiettoria e' quella dei nodi RRT, con arrivo scelto per costo (goal_terminals)
+    shortcut_centerline: false
+    goal_terminals: true
+    terminal_lateral_weight: 0.3      # s/m^2, arrivo neutro all'orizzonte
+    terminal_mode: end                # 'end' o 'direct', vedi RRTStar._shortcut
+    corridor_check: true
+
+    # --- Collisione ---
+    collision_strategy: radial
+    # Raggio di collisione [m] dal centro del cono per il centro dell'auto. Auto larga ~1.2 m,
+    # cono ~0.1 m di raggio: con 0.7 (valore storico) la fiancata sfiora il cono, e con l'arrivo
+    # scelto per costo il path taglia le curve fino al limite. Pista FSDS larga 3.5 m.
+    # 0.85 scelto dall'utente il 2026-11-19 (prima 0.9): corridoio libero 1.8 m invece di 1.7
+    cone_radius: 0.85
+    # Raggio [m] entro cui i coni entrano nel collision checker. Deve coprire la centerline:
+    # centerline_node usa local_cone_radius=20 m; con 10 m (valore storico) gli ultimi ~10 m di
+    # centerline, campionamento e goal line restavano senza ostacoli (log del 2026-11-05).
+    cone_range: 20.0
+
+    # --- Replan ---
+    # Il nuovo piano riparte dal punto del piano precedente a questa distanza [m] dalla fine
+    # e ne sostituisce la coda
+    replan_overlap: 7.0
+    # Replan anche quando il path pubblicato davanti all'auto e' piu' corto di questo [m]: in curva
+    # il lato interno puo' non mostrare coni nuovi per decine di metri (arresto nel log 23:21)
+    min_path_ahead: 10.0
+    # La ripartenza non sta mai a meno di questo [m] davanti all'auto lungo il path, anche dopo
+    # piani falliti (prima l'escalation la portava fino a 15 m dietro l'auto, log 23:37)
+    min_restart_ahead: 3.0
+    max_restart_doublings: 4          # dopo piani falliti replan_overlap raddoppia, fino a 2^4 = 16x
+    new_cone_threshold: 1             # coni nuovi su ENTRAMBI i lati che fanno ripianificare
+    trim_behind: 3.0                  # m di path pubblicato tenuti dietro l'auto
+    goal_line_half_width: 2.0         # m, meta' larghezza della goal line
+    plan_rate: 10.0                   # Hz del timer di planning (letto all'avvio)
+
+    # --- Fine giro ---
+    min_start_reencounter: 2          # coni di partenza da rivedere per confermare il giro
+
+    # --- Topic ---
+    centerline_topic: /track/centerline
+    cones_topic: /fsds/testing_only/track
+    odom_topic: /fsds/testing_only/odom
+    control_command_topic: /fsds/control_command   # solo per il log
+    trajectory_topic: /planning/trajectory
+    viz_topic: /planning/viz
+
+    # --- RViz (/planning/viz): path, goal line e coni sempre ---
+    viz_tree: true                    # albero RRT* (archi e nodi)
+    viz_samples: true                 # punti campionati
+    viz_lifetime: 400                 # s, durata dei marker (int)
+
+    # --- Log diagnostico (JSON Lines) ---
+    log_dir: ~/driverless_logs        # '' lo disattiva
+    log_tree: false                   # anche i nodi dell'albero scelto, file piu' grande
