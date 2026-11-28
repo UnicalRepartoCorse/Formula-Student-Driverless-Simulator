@@ -199,7 +199,7 @@ class CenterlineNode(Node):
         d('max_progression_step', 8.0)
         d('ordering_direction_weight', 0.4)
         # Smoothing
-        d('smoothing_enabled', True)
+        d('smoothing_enabled', False) #TODO SPLINE O MENO
         d('smoothing_resolution', 0.5)
         # Temporal
         d('temporal_filter_alpha', 0.5)
@@ -653,18 +653,20 @@ class CenterlineNode(Node):
         traiettoria regolare e adatta a planner/controller.
 
         Se il smoothing è disabilitato, ci sono meno di 4 punti, o la
-        spline fallisce, ritorna la polilinea originale come fallback.
+        spline fallisce, ricampiona linearmente la polilinea allo stesso
+        passo: rrt_star assume punti ravvicinati (campionamento, corridoio,
+        heading d'arrivo), anche senza spline.
 
         Parametri:
             pts: array Nx2 dei midpoint ordinati.
 
         Ritorna:
-            np.ndarray: centerline liscia e ricampionata.
+            np.ndarray: centerline ricampionata (liscia se spline attiva).
         """
-        if not self._p('smoothing_enabled') or len(pts) < 4:
-            return pts
-
         res = self._p('smoothing_resolution')
+        if not self._p('smoothing_enabled') or len(pts) < 4:
+            return self._resample_linear(pts, res)
+
         try:
             # Parametric spline fit
             tck, u = splprep([pts[:, 0], pts[:, 1]], s=len(pts)* 0.5, k=3)
@@ -677,7 +679,17 @@ class CenterlineNode(Node):
             return np.column_stack([sx, sy])
         except Exception as e:
             self.get_logger().debug(f"Spline failed, using polyline: {e}")
+            return self._resample_linear(pts, res)
+
+    @staticmethod
+    def _resample_linear(pts: np.ndarray, res: float) -> np.ndarray:
+        """Punti lungo la polilinea a passo costante <= res, estremi inclusi."""
+        s = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(pts, axis=0).T))])
+        if res <= 0 or len(pts) < 2 or s[-1] < 1e-9:
             return pts
+        s_new = np.linspace(0.0, s[-1], int(math.ceil(s[-1] / res)) + 1)
+        return np.column_stack([np.interp(s_new, s, pts[:, 0]),
+                                np.interp(s_new, s, pts[:, 1])])
 
     # -----------------------------------------------------------------------
     # F. Temporal fusion
