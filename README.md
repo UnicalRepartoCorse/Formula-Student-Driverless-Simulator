@@ -40,6 +40,56 @@ It launches the fsds_ros_bridge to connect an autonomous system to the Unreal wo
 
 This repo uses LFS for some large files. All files bigger than 90MB are added to LFS.
 
+## Comandi da tastiera nel simulatore
+
+Presi dal codice (`CameraDirector.cpp`, `CarPawn.cpp`, `ManualPoseController.cpp`, `SimHUD.cpp`, `SimModeBase.cpp`, `DefaultInput.ini`).
+
+**Telecamera**
+
+| Tasto | Vista |
+|-------|-------|
+| `F` | FPV (in prima persona) |
+| `/` | Inseguimento con braccio a molla (chase) |
+| `B` | Segue il veicolo (fly-with) |
+| `\` | Vista da terra |
+| `I` | Telecamera frontale |
+| `K` | Vista di riserva (backup) |
+| `M` | Telecamera manuale (vedi sotto) |
+| `-` | Nessuna vista (rendering disattivato) |
+
+**Telecamera manuale (`M`)**
+
+| Tasto | Azione |
+|-------|--------|
+| `↑` / `↓` | Avanti / indietro |
+| `←` / `→` | Sinistra / destra |
+| `PagSu` / `PagGiù` | Su / giù |
+| `A` / `D` | Imbardata (yaw) |
+| `W` / `S` | Beccheggio (pitch) |
+| `Q` / `E` | Rollio (roll) |
+
+**Guida manuale** (solo se nessun client API, es. il ROS bridge, controlla l'auto)
+
+| Tasto | Azione |
+|-------|--------|
+| `↑` / `↓` | Acceleratore / retromarcia |
+| `←` / `→` | Sterzo |
+| `Spazio` | Freno |
+| `Fine` | Freno a mano |
+| Gamepad | Stick sinistro = sterzo, grilletto destro = gas, grilletto sinistro = freno |
+
+**Generali**
+
+| Tasto | Azione |
+|-------|--------|
+| `Backspace` | Reset della simulazione |
+| `F1` | Mostra/nasconde l'help |
+| `F11` / `Alt+Invio` | Schermo intero |
+| `~` | Console di Unreal |
+| Mouse | Guardarsi intorno |
+
+Nello spectator: `F` attiva/disattiva il follow-car, `W S A D Q E` + mouse per muoversi liberamente (vedi [spectator](docs/spectator.md)).
+
 ## Installation
 For installation and more information about the ROS and python interface, [check the documentation](https://fs-driverless.github.io/Formula-Student-Driverless-Simulator/)
 
