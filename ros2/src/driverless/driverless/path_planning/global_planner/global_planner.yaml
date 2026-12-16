@@ -1,0 +1,44 @@
+# Parametri del global planner. Formato ROS 2: il nodo (global_planner_node, ancora da scrivere) leggerà questo
+# file come default; si sovrascrivono con --ros-args -p nome:=valore o --params-file altro.yaml.
+# Anche il valutatore offline (sources/global_eval.py) legge questo file: i valori stanno solo qui.
+# I tipi contano: un double va scritto con il punto (5.0, non 5).
+# Riferimento: docs/Global_Path_Planner_architecture.md, tabella "Ingressi, convenzioni e parametri".
+global_planner_node:
+  ros__parameters:
+    # --- Veicolo ---
+    wheelbase: 1.58                   # m, passo L (come rrt_node e pure_pursuit)
+    # Sterzo massimo: 21.4° in FSDS (equivalente a bicicletta, misurato il 2026-11-26); auto reale URC 24°.
+    # κ_bound = tan(max_steering_angle) / wheelbase = 0.248 1/m in FSDS (0.282 con 24°). Decisione utente 2026-12-12.
+    max_steering_angle: 0.373500459   # rad, = 21.4°
+    car_width: 1.39                   # m, b (utente, 2026-12-13)
+    # a_f, a_r (asse posteriore -> muso / coda): da misurare, servono all'ingombro con γ (passo 6).
+    lr: 0.745                         # m, asse posteriore -> baricentro (solo per convertire l'uscita, se serve)
+
+    # --- Coni: metà del lato della base (r_c) ---
+    cone_half_base_small: 0.114       # m, blu, gialli e arancioni piccoli: base 228 x 228 mm, alti 325 mm
+    cone_half_base_big: 0.1425        # m, arancioni grandi: base 285 x 285 mm, alti 505 mm
+
+    # --- Margine per nodo w_s,i = r_c,i + d_map + d_track ---
+    d_map: 0.0                        # m, errore di mappa e localizzazione: 0 in simulazione (coni esatti)
+    # m, errore d'inseguimento del controllore. 0.43 = massimo errore laterale nei log del local planner
+    # (Pure Pursuit precedente, mediana 0.17); da sostituire con la misura nodo per nodo in FSDS.
+    d_track: 0.43
+
+    # --- Pre-trattamento (preprocessing.py) ---
+    ds: 0.5                           # m, passo dei nodi Δs (proposta della spec, da validare)
+    cl_cell: 2.0                      # m, celle della curva grossolana della centerline
+    cl_coarse_smooth: 0.3             # m, scarto ammesso della spline grossolana
+    cl_bin_len: 1.0                   # m, tratti di ascissa in cui si mediano i punti grezzi
+    cl_max_offset: 1.5                # m, punti grezzi più lontani dalla curva grossolana scartati
+    # m, scarto ammesso della spline finale: 0.02 insegue il rumore (κ fino a 4.4 1/m sul cerchio), 0.05 regge
+    cl_smooth: 0.05
+    boundary_step: 0.1                # m, campionamento dei bordi (spline dei coni)
+    max_width: 10.0                   # m, oltre: la normale non incontra il bordo -> errore
+
+    # --- QP (raceline.py) ---
+    epsilon: 0.0                      # peso della distanza ε; 0 = curvatura minima (prima soluzione)
+    # Iterazione (passo 5, Heilmeier): smorzamento c1, c2 (poi 1), arresto, iterazioni massime
+    damping_1: 0.333333333
+    damping_2: 0.666666667
+    stop_dkappa: 0.005                # 1/m
+    max_iterations: 10
