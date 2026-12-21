@@ -3,7 +3,7 @@ from rclpy.node import Node
 from rclpy.qos import QoSProfile
 from sensor_msgs.msg import Image, CameraInfo
 from geometry_msgs.msg import PointStamped
-from .msg import ConeEntryArray
+from cone_interfaces.msg import ConeEntryArray
 from cv_bridge import CvBridge
 import cv2
 import sys
@@ -209,11 +209,11 @@ class CoordinateCone(Node):
             
             class_ids = dets[:, -1]
             cone_arr = ConeEntryArray()
-            cone_arr.data = points_transformed[:, :-1].unravel().tolist() #excluding z direction
+            cone_arr.data = points_transformed[:, :-1].ravel().tolist() #excluding z direction
             cone_arr.rows, cone_arr.cols = points_transformed.shape
             cone_arr.header.stamp = header.stamp
             cone_arr.header.frame_id = "fsds/map"
-            cone_arr.colors = list(map(color_mapping.__getitem__, class_ids)
+            cone_arr.colors = list(map(color_mapping.__getitem__, class_ids))
             cone_arr.distances = euclidean_dist.tolist()
 
             self.publisher.publish(cone_arr)
