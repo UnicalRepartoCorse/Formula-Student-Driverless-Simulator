@@ -258,6 +258,8 @@ La prima soluzione usa ε = 0, la linea a curvatura minima. Poi si cerca il valo
 
 Il planner pubblica una linea chiusa, a passo costante Δs, nel frame della mappa, riferita al centro dell'asse posteriore.
 
+Nel nodo ROS (`global_node`) il calcolo parte quando `rrt_node` segnala la fine del giro 1 (`std_msgs/Bool` su `/planning/lap_completed`). Il nodo pubblica su `/planning/global_trajectory` un `nav_msgs/Path` con i soli x\_i, y\_i, orientazione identità e il primo punto ripetuto in fondo per indicare che il path è chiuso; lo ripubblica a 2 Hz. Gli altri campi della tabella vanno nel log del nodo. Se la linea non supera le verifiche (centerline non chiusa, QP impossibile, contatto, κ oltre κ\_bound), il nodo non pubblica nulla e registra il motivo.
+
 | Campo | Unità | Note |
 | --- | --- | --- |
 | s\_i | m | ascissa lungo la linea finale |

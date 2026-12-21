@@ -70,7 +70,7 @@ def closed_centerline(raw, cones, ds=0.5, cell=2.0, coarse_smooth=0.3, bin_len=1
     """
     Centerline grezza -> riferimento chiuso, ordinato nel verso di marcia (blu a sinistra), a passo ~ds.
 
-    raw:   (M, 2) punti della centerline grezza, in qualsiasi ordine, anche ripetuti.
+    raw:   (M, 2) punti della centerline grezza, in qualsiasi ordine, anche ripetuti: ogni punto conta una volta.
     cones: (K, 3) coni (x, y, colore): servono per il verso (blu a sinistra) e il punto di partenza
            (arancioni, se ci sono).
 
@@ -84,7 +84,10 @@ def closed_centerline(raw, cones, ds=0.5, cell=2.0, coarse_smooth=0.3, bin_len=1
     Ritorna (P, info): P (N, 2) senza ripetere il primo punto in fondo; info con lunghezza, passo, punti
     usati, tratti. ValueError se la catena non torna all'inizio.
     """
-    raw = np.asarray(raw, dtype=float)[:, :2]
+    # Un esemplare per punto (al cm): da fermo centerline_node ripubblica la stessa centerline a 10 Hz, che
+    # altrimenti domina le medie per tratto (pista C in FSDS, 2026-12-21: piega alla partenza, QP impossibile).
+    # shortcut: vale solo per messaggi identici (FSDS); con la percezione vera servirà accumulare solo in movimento.
+    raw = np.unique(np.round(np.asarray(raw, dtype=float)[:, :2], 2), axis=0)
     cones = np.asarray(cones, dtype=float).reshape(-1, 3)
     pts = _cell_centroids(raw, cell)
     max_jump = 1.5 * cell
