@@ -114,7 +114,8 @@ class ConeDB(Node):
             self.cones[self.index:self.index+remaining] = np.concatenate((coords[rem_dets], in_weights[rem_dets]), axis=1)
             self.color[self.index:self.index+remaining] = color[rem_dets]
             self.index += remaining
-
+        
+        self.get_logger().info(f"updated {len(det_idx)} cones, while {remaining} new cones were inserted")
 
 
 def main(args=None):

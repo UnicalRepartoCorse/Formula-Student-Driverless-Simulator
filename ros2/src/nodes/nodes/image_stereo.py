@@ -152,20 +152,6 @@ class CoordinateCone(Node):
 
             valid_disparity = np.maximum(raw_disparity, 0)
 
-            # 2. Normalize to 0-255 uint8 range for display
-            disp_vis = cv2.normalize(
-                valid_disparity, 
-                None, 
-                alpha=0, 
-                beta=255, 
-                norm_type=cv2.NORM_MINMAX, 
-                dtype=cv2.CV_8U
-            )
-
-            # 3. Apply a colormap (COLORMAP_JET: warm colors = close, cool colors = far)
-            disp_color = cv2.applyColorMap(disp_vis, cv2.COLORMAP_JET)
-
-            if self.test:
 
 
             self.get_logger().info(f"Disparity stats - NaNs: {num_nans}, Infs: {num_infs}, Zero/Invalid: {num_zeros}")
@@ -294,6 +280,17 @@ class CoordinateCone(Node):
                 self.rviz_img.publish(msg)
 
                 ###########disparity
+                #normalize to 0-255 uint8 range for display
+                disp_vis = cv2.normalize(
+                    valid_disparity, 
+                    None, 
+                    alpha=0, 
+                    beta=255, 
+                    norm_type=cv2.NORM_MINMAX, 
+                    dtype=cv2.CV_8U
+                )
+
+                disp_color = cv2.applyColorMap(disp_vis, cv2.COLORMAP_JET)
                 img_msg = self.bridge.cv2_to_imgmsg(disp_color, encoding="bgr8")
                 img_msg.header = img_left.header  # Preserve timestamp and frame_id
                 self.rviz_disp.publish(img_msg)
