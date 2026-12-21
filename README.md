@@ -90,6 +90,16 @@ Presi dal codice (`CameraDirector.cpp`, `CarPawn.cpp`, `ManualPoseController.cpp
 
 Nello spectator: `F` attiva/disattiva il follow-car, `W S A D Q E` + mouse per muoversi liberamente (vedi [spectator](docs/spectator.md)).
 
+**Cambiare pista senza riavviare**
+
+Apri la console con `~` e scrivi `open <NomeMappa>`, es. `open TrainingMap`. Funziona solo con build Development (il binario v2.2.0 lo è); nelle build Shipping la console è disattivata.
+
+Mappe disponibili: `TrainingMap`, `Acceleration`, `Skidpad`, `CompetitionMap1/2/3`, `CompetitionMapTestday1/2/3`, `customMap`, `BlocksMap`. Per tornare al menu: `open MainMenuLevel`.
+
+Per partire direttamente su una mappa, saltando il menu: `FSDS.exe /Game/TrainingMap`.
+
+Al cambio di mappa la simulazione viene ricreata: rilancia il ROS bridge.
+
 ## Installation
 For installation and more information about the ROS and python interface, [check the documentation](https://fs-driverless.github.io/Formula-Student-Driverless-Simulator/)
 
