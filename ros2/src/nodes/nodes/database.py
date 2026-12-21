@@ -30,7 +30,7 @@ class ConeDB(Node):
             self.index = 0
 
 
-    def retrieve_cones(car_pose):
+    def retrieve_cones(self, car_pose):
         #pose supposed to be wrt to global frame
         point, quat = car_pose.pose.point, car_pose.pose.orientation
         w, x, y, z = quat.w, quat.x, quat.y, quat.z
@@ -50,19 +50,21 @@ class ConeDB(Node):
         cost = dist/(cos_angle+1.05)
 
         blue_m, yellow_m = color==BLUE, color==YELLOW
-        b_d, b_c, y_d, y_c = dist[blue_m], cones[blue_m], dist[yellow_m], cones[yellow_m]
+        b_d, b_c, y_d, y_c = cost[blue_m], cones[blue_m], cost[yellow_m], cones[yellow_m]
 
         top_k_b = b_c[np.argsort(b_d)[:min(len(b_d), self.cone_per_lane)]]
         top_k_y = y_c[np.argsort(y_d)[:min(len(y_d), self.cone_per_lane)]]
 
         msg = Segment()
-        msg.blue = [ Point(x=e[0], y=e[1], z=0.f) for e in top_k_b ]
-        msg.yellow = [ Point(x=e[0], y=e[1], z=0.f) for e in top_k_y ]
-        self.publisher.publish(msg)
+        msg.blue = [ Point(x=e[0], y=e[1], z=0.) for e in top_k_b ]
+        msg.yellow = [ Point(x=e[0], y=e[1], z=0.) for e in top_k_y ]
+        self.pub.publish(msg)
+
+        return msg 
 
 
 
-    def update_cones(cones):
+    def update_cones(self, cones):
         coords = np.asarray(cones.data, dtype=np.float64).reshape((cones.rows, cones.cols))
         color = np.asarray(cones.colors, dtype=np.uint8)
         in_weights = 1./np.square(np.asarray(cones.distances, dtype=np.float64))[:, None]
@@ -75,9 +77,9 @@ class ConeDB(Node):
                 return
 
             db_cones = self.cones[:self.index, :-1]
-            db_weight= self.cones[-1:]
+            db_weight= self.cones[:self.index, -1:]
 
-            color_diff = color[:, None] - self.type[None, :]
+            color_diff = color[:, None] - self.color[None, :]
 
             diff = db_cones[:, None, :] - coords[None, :, :]
             distances = np.linalg.norm(diff, axis=-1)
