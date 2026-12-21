@@ -80,6 +80,7 @@ rrt_path_planner:
     odom_topic: /fsds/testing_only/odom
     control_command_topic: /fsds/control_command   # solo per il log
     trajectory_topic: /planning/trajectory
+    lap_topic: /planning/lap_completed   # std_msgs/Bool True a ogni giro completato (innesco di global_node)
     viz_topic: /planning/viz
 
     # --- RViz (/planning/viz): path, goal line e coni sempre ---

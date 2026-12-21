@@ -87,6 +87,7 @@ c(κ, l) = l · ( 1/v(κ) + w · (κ/κmax)² ),   v(κ) = min(v_max, √(μ·g/
 | In | `/fsds/testing_only/odom` (`odom_topic`) | `nav_msgs/Odometry` | posa al CoG |
 | In | `/fsds/control_command` (`control_command_topic`) | `fs_msgs/ControlCommand` | solo per il log, se `log_dir` non è vuoto |
 | Out | `/planning/trajectory` (`trajectory_topic`) | `nav_msgs/Path` | `fsds/map`, punti al CoG, yaw nell'orientazione |
+| Out | `/planning/lap_completed` (`lap_topic`) | `std_msgs/Bool` | `True` a ogni giro completato, `TRANSIENT_LOCAL`: innesco del global planner (`global_node`) |
 | Out | `/planning/viz` (`viz_topic`) | `visualization_msgs/MarkerArray` | path (asse posteriore), goal line, coni; tutti gli alberi tentati nel replan (un id per albero, anche quelli senza goal) con `viz_tree`, i loro campioni con `viz_samples` |
 
 ### Ciclo a `plan_rate` (10 Hz)
@@ -104,7 +105,7 @@ c(κ, l) = l · ( 1/v(κ) + w · (κ/κmax)² ),   v(κ) = min(v_max, √(μ·g/
 6. **Stitching:** taglio del tratto già percorso (`_trim_published_path`: tutto ciò che precede, lungo il path, il punto `trim_behind` (3.0 m) dietro il più vicino all'auto), rimozione della coda sostituita, aggiunta del nuovo tratto. `published_path_global` e `published_states` restano allineati.
 7. Pubblicazione di `/planning/trajectory` (al CoG) e dei marker.
 
-Fine giro: quando l'auto rivede almeno `min_start_reencounter` (2) dei coni visti al primo frame, dopo averli persi tutti, la memoria dei coni si azzera e il replan riparte.
+Fine giro: quando l'auto rivede almeno `min_start_reencounter` (2) dei coni visti al primo frame, dopo averli persi tutti, la memoria dei coni si azzera e il replan riparte; il nodo pubblica `True` su `lap_topic`.
 
 ### Parametri ROS
 
@@ -149,7 +150,7 @@ Default in `driverless/path_planning/local_planner/rrt_node.yaml` (unica fonte, 
 | `goal_line_half_width` | 2.0 | m, metà larghezza della goal line |
 | `plan_rate` | 10.0 | Hz del timer di planning, letto all'avvio |
 | `min_start_reencounter` | 2 | coni di partenza da rivedere per il fine giro |
-| `odom_topic`, `control_command_topic`, `trajectory_topic`, `viz_topic` | vedi YAML | topic di odometria, comando (solo log), traiettoria e RViz |
+| `odom_topic`, `control_command_topic`, `trajectory_topic`, `lap_topic`, `viz_topic` | vedi YAML | topic di odometria, comando (solo log), traiettoria, fine giro e RViz |
 
 `RRTStar` ha default propri, in parte diversi (`max_iter` 500, `step_size` 1.0, `max_steering_angle` 0.4, `wheelbase` 1.5, `max_kappa_rate` 0.4, `path_resolution` 0.1, `v_max` 7.0, `terminal_lateral_weight` 1.0, `shortcut` False): il valutatore e i test li impostano esplicitamente.
 

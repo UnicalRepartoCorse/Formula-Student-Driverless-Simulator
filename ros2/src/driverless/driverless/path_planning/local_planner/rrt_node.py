@@ -14,6 +14,7 @@ from fs_msgs.msg import Track, ControlCommand
 from geometry_msgs.msg import Point, PoseStamped
 from visualization_msgs.msg import MarkerArray, Marker
 from builtin_interfaces.msg import Duration
+from std_msgs.msg import Bool
 
 from nav_msgs.msg import Path, Odometry
 from driverless.utils.collision_checker import CollisionChecker
@@ -130,6 +131,8 @@ class RRTNode(Node):
 
         # Publisher for RViz visualization
         self.viz_pub = self.create_publisher(MarkerArray, self.cfg.viz_topic, 10)
+        # Fine giro per global_node; TRANSIENT_LOCAL: lo riceve anche un nodo avviato dopo
+        self.lap_pub = self.create_publisher(Bool, self.cfg.lap_topic, cone_qos)
 
         self.last_track_msg = None
         self.timer = self.create_timer(1.0 / self.cfg.plan_rate, self.plan_timer_callback)
@@ -308,6 +311,7 @@ class RRTNode(Node):
                 self.n_yellow_at_last_plan = 0
                 # Reset multi-lap: pronto per il prossimo giro
                 self._left_start_zone = False
+                self.lap_pub.publish(Bool(data=True))
 
         # Aggiorna i coni visti cumulativamente
         for gx, gy in global_blue_cones:   self.seen_blue_keys.add(cone_key(gx, gy))

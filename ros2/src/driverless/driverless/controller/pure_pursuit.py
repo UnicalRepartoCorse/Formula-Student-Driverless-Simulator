@@ -12,6 +12,8 @@ log del 2026-11-26).
 - Velocita' dalla curvatura del path (a_lat) con anticipo di frenata, non dallo sterzo: il tempo
   sul giro dipende dal path, non dalle oscillazioni del controllore.
 - Path vecchio di path_timeout secondi o assente: freno.
+- Solo per il testing: dopo la fine giro di rrt_node (lap_topic), al primo Path su global_path_topic
+  (pronto quando global_node finisce il calcolo) passa a seguire la raceline e ignora path_topic.
 Diagnostica: errore laterale su /control/cross_track_error, punto di lookahead su /viz/lookahead.
 """
 import math
@@ -20,9 +22,10 @@ import numpy as np
 import rclpy
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
+from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
 from nav_msgs.msg import Path, Odometry
 from fs_msgs.msg import ControlCommand
-from std_msgs.msg import Float32
+from std_msgs.msg import Bool, Float32
 from tf2_ros import TransformBroadcaster
 from geometry_msgs.msg import TransformStamped
 from visualization_msgs.msg import Marker
@@ -41,14 +44,17 @@ class PathRef:
     Path all'asse posteriore con heading, ascissa curvilinea e curvatura per punto.
     yaw None: punti senza heading (centerline, o rrt_node senza stati), gia' riferiti come sono:
     heading dalla geometria e nessuno spostamento.
+    Path chiuso (ultimo punto sul primo, entro 1 cm, come il giro di global_node): ascissa circolare, cioe'
+    ricerca, lookahead e limite di velocita' proseguono oltre la giunzione.
     """
 
     def __init__(self, xy, yaw, lr):
         xy = np.asarray(xy, dtype=float)
+        self.closed = len(xy) > 2 and float(np.hypot(*(xy[-1] - xy[0]))) < 0.01
         if yaw is None:
             d = np.diff(xy, axis=0)
             th = np.arctan2(d[:, 1], d[:, 0])
-            th = np.append(th, th[-1])
+            th = np.append(th, th[0] if self.closed else th[-1])
         else:
             th = np.asarray(yaw, dtype=float)
             xy = xy - lr * np.column_stack((np.cos(th), np.sin(th)))  # CoG -> asse posteriore
@@ -58,20 +64,26 @@ class PathRef:
         self.s = np.concatenate(([0.0], np.cumsum(ds)))
         dth = (np.diff(th) + math.pi) % (2.0 * math.pi) - math.pi
         k = dth / np.maximum(ds, 1e-6)
-        self.k = np.append(k, k[-1] if len(k) else 0.0)
+        self.k = np.append(k, (k[0] if self.closed else k[-1]) if len(k) else 0.0)
 
     def nearest(self, p, prev=None, back=1.0, ahead=4.0):
         """Indice del punto piu' vicino; con prev cerca solo in [s_prev - back, s_prev + ahead] (avanzamento)."""
         d2 = ((self.xy - p) ** 2).sum(axis=1)
         if prev is not None:
             s0 = self.s[prev]
-            mask = (self.s >= s0 - back) & (self.s <= s0 + ahead)
+            if self.closed:
+                d = (self.s - s0) % self.s[-1]
+                mask = (d <= ahead) | (d >= self.s[-1] - back)
+            else:
+                mask = (self.s >= s0 - back) & (self.s <= s0 + ahead)
             d2 = np.where(mask, d2, np.inf)
         return int(np.argmin(d2))
 
     def point_at(self, s):
-        """Punto all'ascissa s; oltre la fine prosegue lungo l'ultimo heading."""
-        if s >= self.s[-1]:
+        """Punto all'ascissa s; oltre la fine prosegue lungo l'ultimo heading (path chiuso: ricomincia il giro)."""
+        if self.closed:
+            s %= self.s[-1]
+        elif s >= self.s[-1]:
             extra = s - self.s[-1]
             return self.xy[-1] + extra * np.array([math.cos(self.th[-1]), math.sin(self.th[-1])])
         j = int(np.searchsorted(self.s, s, side='right'))
@@ -88,9 +100,11 @@ class PathRef:
         Velocita' ammessa ora: in ogni punto davanti v = min(v_max, sqrt(a_lat/|k|)),
         raggiungibile frenando a a_brake sulla distanza che manca.
         """
-        k = np.abs(self.k[i:])
+        if self.closed:
+            k, dist = np.abs(self.k), (self.s - self.s[i]) % self.s[-1]
+        else:
+            k, dist = np.abs(self.k[i:]), self.s[i:] - self.s[i]
         v_curve = np.minimum(v_max, np.sqrt(a_lat / np.maximum(k, 1e-6)))
-        dist = self.s[i:] - self.s[i]
         return float(max(v_min, min(v_max, np.sqrt(v_curve ** 2 + 2.0 * a_brake * dist).min())))
 
 
@@ -132,14 +146,22 @@ class PurePursuitNode(Node):
         self.declare_parameter('path_timeout', 2.0)  # s: oltre, path considerato vecchio e freno
         self.declare_parameter('path_topic', '/planning/trajectory')  # '/track/centerline' per seguire la centerline
         self.declare_parameter('rate', 20.0)                         # Hz
+        # shortcut: passaggio automatico alla raceline solo per il testing; da sostituire con l'arbitraggio global/local
+        self.declare_parameter('lap_topic', '/planning/lap_completed')            # fine giro da rrt_node
+        self.declare_parameter('global_path_topic', '/planning/global_trajectory')  # raceline di global_node
 
         self.path = None
         self.path_time = None
         self.idx = None
         self.pose = None  # (x, y, yaw) al CoG
         self.speed = 0.0
+        self.lap_time = None   # fine del giro 1
+        self.on_global = False
 
         self.create_subscription(Path, self.get_parameter('path_topic').value, self.path_callback, 10)
+        latched = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL, reliability=ReliabilityPolicy.RELIABLE)
+        self.create_subscription(Bool, self.get_parameter('lap_topic').value, self.lap_callback, latched)
+        self.create_subscription(Path, self.get_parameter('global_path_topic').value, self.global_path_callback, 10)
         self.create_subscription(Odometry, '/fsds/testing_only/odom', self.odom_callback, 10)
         self.cmd_pub = self.create_publisher(ControlCommand, '/fsds/control_command', 10)
         self.cte_pub = self.create_publisher(Float32, '/control/cross_track_error', 10)
@@ -156,6 +178,22 @@ class PurePursuitNode(Node):
     # ------------------------------------------------------------------ ingressi
 
     def path_callback(self, msg):
+        if not self.on_global:
+            self.set_path(msg)
+
+    def lap_callback(self, msg):
+        if msg.data and self.lap_time is None:
+            self.lap_time = self.get_clock().now()
+            self.get_logger().info('Fine giro: raceline seguita appena pubblicata.')
+
+    def global_path_callback(self, msg):
+        if not self.on_global and self.lap_time is not None:
+            self.on_global = True
+            self.get_logger().info(f"Passaggio alla raceline ({self.param('global_path_topic')}).")
+        if self.on_global:
+            self.set_path(msg)
+
+    def set_path(self, msg):
         if len(msg.poses) < 2:
             self.path = None
             return
