@@ -5,7 +5,6 @@ from geometry_msgs.msg import PointStamped
 from cv_bridge import CvBridge
 import cv2
 import tf2_geometry_msgs
-import sys
 from rclpy.callback_groups import MutuallyExclusiveCallbackGroup
 from rclpy.executors import MultiThreadedExecutor
 import queue

@@ -18,16 +18,16 @@ qos_profile.history=HistoryPolicy.KEEP_LAST
 class ConeVisualizer(Node):
     def __init__(self):
         super().__init__('cone_visualizer')
+        self.publisher = self.create_publisher(MarkerArray, '/track_markers', qos_profile)
+        self.processed = False
         self.subscription = self.create_subscription(Track, '/fsds/testing_only/track', self.track_callback, qos_profile)
+        '''
         self.tf_broadcaster = TransformBroadcaster(self)
         self.odom = self.create_subscription(
             Odometry,
             '/fsds/testing_only/odom',
             self.odom_callback,
             10)
-        self.publisher = self.create_publisher(MarkerArray, '/track_markers', qos_profile)
-        self.processed = False
-
     def odom_callback(self, msg: Odometry):
         t = TransformStamped()
         t.header.stamp = msg.header.stamp
@@ -43,7 +43,8 @@ class ConeVisualizer(Node):
         t.transform.rotation = msg.pose.pose.orientation
 
         self.tf_broadcaster.sendTransform(t)
-
+    '''
+        
     def track_callback(self, msg):
         if self.processed:
             return
@@ -53,7 +54,7 @@ class ConeVisualizer(Node):
         marker_id = 0
 
         # Helper function to generate individual cylinder markers
-        def create_cone_marker(cone, color, unique_id):
+        def create_cone_marker(cone, color, unique_id, dims):
             marker = Marker()
             # FSDS ground truth track is published in the 'map' frame
             marker.header.frame_id = "fsds/map"
@@ -67,19 +68,27 @@ class ConeVisualizer(Node):
             # Position (Note: fs_msgs/Cone has a 'location' geometry_msgs/Point object)
             marker.pose.position.x = float(cone.location.x)
             marker.pose.position.y = float(cone.location.y)
-            marker.pose.position.z = 0.15 # Offset slightly up so they sit on the ground
+            marker.pose.position.z = dims[0]/2 # Offset slightly up so they sit on the ground
             
             marker.pose.orientation.w = 1.0 # No rotation needed for cylinders
             
             # Cone Dimensions (Diameter: 0.2m, Height: 0.3m)
-            marker.scale.x = 0.2
-            marker.scale.y = 0.2
-            marker.scale.z = 0.3
+            marker.scale.x = dims[1]
+            marker.scale.y = dims[1]
+            marker.scale.z = dims[0]
             
             # Colors [Red, Green, Blue, Alpha (Transparency)]
-            marker.color.r, marker.color.g, marker.color.b, marker.color.a = color[0], color[1], color[2], 1.0
+            marker.color.r, marker.color.g, marker.color.b, marker.color.a = color[0], color[1], color[2], 0.5
 
             return marker
+
+        dimension = {
+            2: (0.505, 0.325),
+            3: (0.4031, 0.3225),
+            4: (0.4031, 0.3225),
+            1: (0.4031, 0.3225),
+            0: (0.4031, 0.3225),
+        }
 
         color = {
                 2: (1.,0.,0.), #large orange
@@ -89,7 +98,7 @@ class ConeVisualizer(Node):
                 0: (0.,0.,1.) #blue
             }
         for cone in msg.track:
-            marker_array.markers.append(create_cone_marker(cone, color[cone.color], marker_id))
+            marker_array.markers.append(create_cone_marker(cone, color[cone.color], marker_id, dimension[cone.color]))
             marker_id += 1
 
         # Publish the finalized marker array

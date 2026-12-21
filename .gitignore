@@ -15,4 +15,6 @@ __pycache__/
 *.pdf
 *.gv
 *.png
+*.mp4
+my_recording/
 /.venv

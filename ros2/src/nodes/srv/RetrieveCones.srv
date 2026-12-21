@@ -1,0 +1,5 @@
+geometry_msgs/PoseStamped car_pose
+---
+geometry_msgs/Point[] blue
+geometry_msgs/Point[] yellow
+bool success
