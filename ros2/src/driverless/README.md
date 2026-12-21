@@ -71,15 +71,28 @@ ros2 run driverless rrt_node
 ### Terminale 3: Regolatore Pure Pursuit
 Segue `/planning/trajectory` e invia i comandi di accelerazione, freno e sterzata al simulatore FSDS. Serve solo a testare i planner, non è un controllore di produzione.
 
-- Pure pursuit calcolato all'asse posteriore (odometria e path arretrati di `lr`), lookahead lungo il path `clip(0.4·v, 2, 5)` m, target oltre la fine del path lungo l'ultimo heading.
+- Pure pursuit calcolato all'asse posteriore (odometria e path arretrati di `lr`), lookahead lungo il path `clip(0.4·v, 2, 5)` m, target oltre la fine del path lungo l'ultimo heading. Un path chiuso (ultimo punto sul primo, come quello del global planner) si segue giro dopo giro: ricerca, lookahead e limite di velocità proseguono oltre la giunzione.
 - Velocità dalla curvatura del path: `min(v_max, √(a_lat/|κ|))` con anticipo di frenata (`v_max` 8.5 m/s, `a_lat` e `a_brake` 4 m/s²); freno se il path manca o è vecchio di più di `path_timeout` (2 s).
-- Parametri ROS: `wheelbase`, `max_steering_angle`, `lr`, `lookahead_gain/min/max`, `v_max`, `v_min`, `a_lat`, `a_brake`, `kp_throttle`, `kp_brake`, `brake_deadband`, `path_timeout`, `path_topic` (`/track/centerline` per seguire la centerline), `rate`.
+- Parametri ROS: `wheelbase`, `max_steering_angle`, `lr`, `lookahead_gain/min/max`, `v_max`, `v_min`, `a_lat`, `a_brake`, `kp_throttle`, `kp_brake`, `brake_deadband`, `path_timeout`, `path_topic` (`/track/centerline` per seguire la centerline), `rate`, `lap_topic`, `global_path_topic`.
+- Solo per il testing: dopo la fine giro su `/planning/lap_completed`, al primo path su `/planning/global_trajectory` passa alla raceline e ignora `path_topic`; senza raceline resta sul local planner.
 - Diagnostica: errore laterale su `/control/cross_track_error`, punto di lookahead su `/viz/lookahead`.
 - Versione precedente, per confronto: `ros2 run driverless pure_pursuit_old`.
 ```bash
 source /opt/ros/jazzy/setup.bash; cd ros2; source install/setup.bash
 
 ros2 run driverless pure_pursuit
+```
+
+### Global planner (raceline dopo il giro 1)
+Accumula la centerline durante il giro 1. Quando `rrt_node` segnala la fine del giro (`/planning/lap_completed`), calcola la raceline a curvatura minima con l'ingombro della vettura e il limite di sterzo. La pubblica come path chiuso su `/planning/global_trajectory`: punti dell'asse posteriore in `fsds/map`, ripubblicati a 2 Hz. Parametri in `driverless/path_planning/global_planner/global_planner.yaml`; spec in `driverless/path_planning/global_planner/docs/Global_Path_Planner_architecture.md`.
+
+Dipendenza pip (non in apt): `python3 -m pip install --user --break-system-packages quadprog`.
+```bash
+source /opt/ros/jazzy/setup.bash; cd ros2; source install/setup.bash
+
+ros2 run driverless global_node
+# pure_pursuit passa da solo alla raceline appena è pronta, dopo la fine del giro 1 (logica di testing);
+# per seguirla dall'avvio: ros2 run driverless pure_pursuit --ros-args -p path_topic:=/planning/global_trajectory
 ```
 
 ---
