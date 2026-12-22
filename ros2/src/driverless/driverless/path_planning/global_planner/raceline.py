@@ -428,11 +428,20 @@ def plan_raceline(cones, raw, par):
     P0, cl = closed_centerline(raw, cones, ds=par['ds'], cell=par['cl_cell'], coarse_smooth=par['cl_coarse_smooth'],
                                bin_len=par['cl_bin_len'], max_offset=par['cl_max_offset'], smooth=par['cl_smooth'])
     kb = float(np.tan(par['max_steering_angle']) / par['wheelbase'])
-    P, rep = solve_raceline(P0, cones, par['car_width'], par['a_f'], par['a_r'], par['cone_half_base_small'],
-                            par['cone_half_base_big'], par['d_map'], par['d_track'], par['ds'], par['epsilon'],
-                            (par['damping_1'], par['damping_2']), par['stop_dkappa'], par['max_iterations'],
-                            par['boundary_step'], par['max_width'], par['max_gamma'], par['footprint_slack'],
-                            par['footprint_rounds'], kb)
+    try:
+        P, rep = solve_raceline(P0, cones, par['car_width'], par['a_f'], par['a_r'], par['cone_half_base_small'],
+                                par['cone_half_base_big'], par['d_map'], par['d_track'], par['ds'], par['epsilon'],
+                                (par['damping_1'], par['damping_2']), par['stop_dkappa'], par['max_iterations'],
+                                par['boundary_step'], par['max_width'], par['max_gamma'], par['footprint_slack'],
+                                par['footprint_rounds'], kb)
+    except ValueError as e:
+        # Un riferimento già oltre κ_bound è il sospetto più probabile (C in FSDS, 2026-12-21: piega da 2.27 1/m).
+        k0 = np.abs(exact_curvature(P0, *spline_matrices(len(P0))))
+        i = int(np.argmax(k0))
+        if k0[i] > kb:
+            raise ValueError(f"{e}; probabile piega della centerline di riferimento in ({P0[i, 0]:.1f}, "
+                             f"{P0[i, 1]:.1f}): |κ| {k0[i]:.3f} 1/m > κ_bound {kb:.3f}") from e
+        raise
     if not rep['ok']:
         last = rep['rounds'][-1]
         raise ValueError(f"contatto ingombro-coni dopo {len(rep['rounds'])} giri di verifica: {last['contacts']} nodi, "
