@@ -93,6 +93,12 @@ def generate_launch_description():
         name='stereo_processing',
         output='screen'
     )
+    
+    db_node = Node(
+        package='nodes',
+        executable='database',
+        name='database_node',
+        output='screen'
+    )
 
-
-    return LaunchDescription([fsds_bridge_launch, static_tf_map_to_car, visual, rectifier_container, disp_node])
+    return LaunchDescription([fsds_bridge_launch, static_tf_map_to_car, visual, rectifier_container, db_node, disp_node])

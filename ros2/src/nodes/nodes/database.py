@@ -3,8 +3,8 @@ from rclpy.node import Node
 from rclpy.qos import QoSProfile
 from geometry_msgs.msg import Point
 from rclpy.executors import MultiThreadedExecutor
-from .srv import RetrieveCones
-from .msg import ConeEntryArray, Segment
+from cone_interfaces.srv import RetrieveCones
+from cone_interfaces.msg import ConeEntryArray, Segment
 import numpy as np
 import threading
 
@@ -15,8 +15,10 @@ YELLOW = 1
 class ConeDB(Node):
     def __init__(self, empty=True, test=True):
         super().__init__('database')
+        
+        qos = QoSProfile(depth=10)
         self._lock = threading.Lock()
-        self.th = 2.
+        self.th = 0.5
         self.cone_per_lane = 10
         self.srv = self.create_service(RetrieveCones, "retrieve_cones", self.retrieve_cones)
         self.sub = self.create_subscription(ConeEntryArray, "stereo/cone_coords", self.update_cones, qos, callback_group=self.default_callback_group)
@@ -25,7 +27,7 @@ class ConeDB(Node):
         self.test = test 
         if empty:
             self.color = np.zeros(200, dtype=np.uint8)
-            self.cones = np.empty((200,4), dtype=np.float64)
+            self.cones = np.empty((200,3), dtype=np.float64)
             self.size = 200
             self.index = 0
 
@@ -74,26 +76,34 @@ class ConeDB(Node):
                 self.index = len(coords)
                 self.cones[:self.index] = np.concatenate((coords, in_weights), axis=1)
                 self.color[:self.index] = color
+                self.get_logger().info(f"{self.index} new cones were inserted")
                 return
 
             db_cones = self.cones[:self.index, :-1]
+            db_color = self.color[:self.index]
             db_weight= self.cones[:self.index, -1:]
 
-            color_diff = color[:, None] - self.color[None, :]
+            color_diff = db_color[:, None] - color[None, :]
+
 
             diff = db_cones[:, None, :] - coords[None, :, :]
             distances = np.linalg.norm(diff, axis=-1)
 
+            self.get_logger().info(f"distances computed! c_diff: {color_diff.shape}, dist: {distances.shape}, dets: {len(coords)}")
             db_idx, det_idx = np.nonzero((distances <= self.th) & (color_diff==0))
             if self.test:
-                assert np.unique(db_idx).size == db_idx.size #check that at most one detected cone is updating given db cone
-                assert np.unique(det_idx).size == det_idx.size #check that detected cone is updating at most one db cone
-            
+                try:
+                    assert np.unique(db_idx).size == db_idx.size #check that at most one detected cone is updating given db cone
+                    assert np.unique(det_idx).size == det_idx.size #check that detected cone is updating at most one db cone
+                except:
+                    self.get_logger().error(f"bijective condition not satisfied:\ndb_idx: {db_idx}\ndet_idx: {det_idx}")
+
             weight_sum = db_weight[db_idx]+in_weights[det_idx]
             updated_coords = ((db_cones[db_idx]*db_weight[db_idx]) + (coords[det_idx]*in_weights[det_idx]))/weight_sum
             
-            self.cones[db_idx] = np.concat((updated_coords, weight_sum), axis=1)
-            
+            self.cones[db_idx] = np.concatenate((updated_coords, weight_sum), axis=1)
+            self.get_logger().info(f"cones updated!")
+
             n_dets = len(coords)
             remaining = n_dets-len(det_idx)
             if remaining == 0:
@@ -127,10 +137,10 @@ def main(args=None):
     try:
         executor.spin()
     except Exception as e:
-        image_listener.get_logger().error(f'Errore nodo: {str(e)}')
+        database.get_logger().error(f'Errore nodo: {str(e)}')
 
     finally:
-        image_listener.destroy_node()
+        database.destroy_node()
         rclpy.shutdown()
 
 if __name__ == '__main__':

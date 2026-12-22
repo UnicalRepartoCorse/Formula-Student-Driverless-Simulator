@@ -146,17 +146,13 @@ class CoordinateCone(Node):
             cv_right = cv2.cvtColor(self.bridge.imgmsg_to_cv2(img_right, desired_encoding='bgr8'), cv2.COLOR_BGR2GRAY)
 
             raw_disparity = self.stereo.compute(cv_left, cv_right).astype(np.float32) / 16.0
-            num_nans = np.isnan(raw_disparity).sum()
-            num_infs = np.isinf(raw_disparity).sum()
-            num_zeros = (raw_disparity <= 0).sum()
+            #num_nans = np.isnan(raw_disparity).sum()
+            #num_infs = np.isinf(raw_disparity).sum()
+            #num_zeros = (raw_disparity <= 0).sum()
 
             valid_disparity = np.maximum(raw_disparity, 0)
 
-
-
-            self.get_logger().info(f"Disparity stats - NaNs: {num_nans}, Infs: {num_infs}, Zero/Invalid: {num_zeros}")
-            #self.get_logger().info("disparity calculated!")'''
-
+            #self.get_logger().info(f"Disparity stats - NaNs: {num_nans}, Infs: {num_infs}, Zero/Invalid: {num_zeros}")
             
             conf = 0.3
             # Ultralytics gestisce internamente la normalizzazione e il formato
@@ -191,7 +187,7 @@ class CoordinateCone(Node):
             euclidean_dist = np.sqrt(X**2 + Y**2 + Z**2)
 
             points_N3 = np.stack([X,Y,Z], axis=1)
-            self.get_logger().info(f"{Z}")
+            #self.get_logger().info(f"{Z}")
 
             # 2. Extract Translation vector (3,)
             t_msg = transform.transform.translation
@@ -210,12 +206,12 @@ class CoordinateCone(Node):
             class_ids = dets[:, -1]
             cone_arr = ConeEntryArray()
             cone_arr.data = points_transformed[:, :-1].ravel().tolist() #excluding z direction
-            cone_arr.rows, cone_arr.cols = points_transformed.shape
+            r, c = points_transformed.shape
+            cone_arr.rows, cone_arr.cols = r, c-1
             cone_arr.header.stamp = header.stamp
             cone_arr.header.frame_id = "fsds/map"
             cone_arr.colors = list(map(color_mapping.__getitem__, class_ids))
             cone_arr.distances = euclidean_dist.tolist()
-
             self.publisher.publish(cone_arr)
 
             '''

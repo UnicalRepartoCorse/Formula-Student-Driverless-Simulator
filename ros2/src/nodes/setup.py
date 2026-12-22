@@ -27,9 +27,9 @@ setup(
     },
     entry_points={
         'console_scripts': [
-            'image_listener = nodes.image:main',
             'image_stereo = nodes.image_stereo:main',
-            'visual = nodes.visual:main'
+            'visual = nodes.visual:main',
+            'database = nodes.database:main'
         ],
     },
 )
