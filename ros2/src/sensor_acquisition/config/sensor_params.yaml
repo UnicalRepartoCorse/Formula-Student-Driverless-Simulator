@@ -1,0 +1,54 @@
+# Wheel CAN 
+wheel_can_node:
+  ros__parameters:
+    can_interface: "can0"
+    dbc_file: ""                    # sovrascritto dal launch con il path assoluto
+    can_id_wheel_rpm: 0x40
+    wheel_rpm_topic: "/wheel_rpm"
+
+# Wheel Odometry 
+wheel_odometry:
+  ros__parameters:
+    track_width: 1.200              # Carreggiata posteriore (m)
+    wheel_radius: 0.2425            # Raggio ruota (m)
+    gear_ratio: 4.9                 # Riduzione motore→ruota
+
+    use_rpm: true
+
+    data_timeout: 0.5               # secondi
+
+    wheel_rpm_topic:    "/wheel_rpm"
+    wheel_speeds_topic: "/wheel_speeds"
+    odom_topic:         "/wheel/odometry"
+
+    odom_frame_id: "odom"
+    base_frame_id: "base_link"
+
+    # Covarianze (da tarare)
+    linear_velocity_covariance:  0.01   # (m/s)²
+    angular_velocity_covariance: 0.05   # (rad/s)²
+
+# IMU CAN
+imu_can_node:
+  ros__parameters:
+    can_interface: "can0"
+    dbc_file: ""                    # sovrascritto dal launch con il path assoluto
+    frame_id: "imu_link"
+    can_id_accel_xy_yawrate: 0x70
+    can_id_accel_x_rollrate: 0x80
+    can_id_accel_z:          0x576
+
+    # Covarianze (da tarare)
+    accel_covariance: 0.0025        # (m/s²)²
+    gyro_covariance:  0.00025       # (rad/s)²
+
+# GPS CAN
+gps_can_node:
+  ros__parameters:
+    can_interface: "can0"
+    dbc_file: ""                    # sovrascritto dal launch con il path assoluto
+    frame_id: "gps_link"
+    gps_fix_topic: "/gps/fix"
+    can_id_lat_lon: 0x200
+    signal_latitude:  "Latitude"
+    signal_longitude: "Longitude"

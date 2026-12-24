@@ -27,3 +27,4 @@ ros2/src/driverless/driverless/path_planning/global_planner/docs/agent/
 
 # Planner testing code (evaluator, log tools, prototypes), not pushed
 ros2/src/driverless/sources/
+.venv/

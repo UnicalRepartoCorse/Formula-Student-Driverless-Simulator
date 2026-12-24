@@ -1,0 +1,345 @@
+VERSION ""
+
+
+NS_ : 
+	NS_DESC_
+	CM_
+	BA_DEF_
+	BA_
+	VAL_
+	CAT_DEF_
+	CAT_
+	FILTER
+	BA_DEF_DEF_
+	EV_DATA_
+	ENVVAR_DATA_
+	SGTYPE_
+	SGTYPE_VAL_
+	BA_DEF_SGTYPE_
+	BA_SGTYPE_
+	SIG_TYPE_REF_
+	VAL_TABLE_
+	SIG_GROUP_
+	SIG_VALTYPE_
+	SIGTYPE_VALTYPE_
+	BO_TX_BU_
+	BA_DEF_REL_
+	BA_REL_
+	BA_DEF_DEF_REL_
+	BU_SG_REL_
+	BU_EV_REL_
+	BU_BO_REL_
+	SG_MUL_VAL_
+
+BS_:
+
+BU_: Dash PDM Datalogger BMS_LV IMU VCU
+VAL_TABLE_ Vt_BMS_HV_State 6 "INITIALIZING" 5 "PREPARING_CHARGING" 4 "PRECHARGING" 3 "FAULT" 2 "CHARGING" 1 "DRIVING" 0 "STANDBY" ;
+VAL_TABLE_ Vt_Map_modes 2 "POWER" 1 "NORMAL" 0 "ECO" ;
+VAL_TABLE_ VtVCU_State -2 "Inverter_Error" 3 "Ready2Drive" 2 "TS_Ready" 1 "TS_Starting" 0 "Start" -1 "Initializing" ;
+VAL_TABLE_ BMS_Status 155 "Fault" 151 "Idle" 150 "Regeneration" 147 "Discharging" 146 "Fully Charged" 145 "Charging" ;
+VAL_TABLE_ OPCODE 26 "Request SOC" 25 "Request lifetime counter" 24 "Request online status" 23 "Request battery pack min voltage" 22 "Request battery pack max voltage" 21 "Request battery pack current" 20 "Request battery pack voltage" 18 "Request ALL events" 17 "Request newest events" 28 "Request voltages" 27 "Request temperatures" ;
+
+
+BO_ 3221225472 VECTOR__INDEPENDENT_SIG_MSG: 0 Vector__XXX
+ SG_ Tyre_Speed_RR : 0|7@1+ (1,0) [0|127] "" Vector__XXX
+ SG_ Tyre_Speed_RL : 0|7@1+ (1,0) [0|127] "" Vector__XXX
+ SG_ Tyre_Speed_FL : 0|7@1+ (1,0) [0|127] "" Vector__XXX
+ SG_ Tyre_Speed_FR : 0|7@1+ (1,0) [0|127] "" Vector__XXX
+ SG_ Rasp_poweroff : 0|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ F_Bleeder_resistor_load_Dx : 0|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ E_ADC_measurement_problem_Dx : 0|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ D_I_Offset_problem_Dx : 0|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ D_ADC_Sequencer_problem_Dx : 0|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ C_Watchdog_reset_Dx : 0|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ C_Tripzone_glitch_Dx : 0|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ B_Check_ecode_ID_0x94_Dx : 0|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ F_Bleeder_resistor_load : 0|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ E_ADC_measurement_problem : 0|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ D_ADC_Sequencer_problem : 0|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ C_Tripzone_glitch : 0|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ B_Check_ecode_ID_0x94 : 0|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ D_I_Offset_problem : 0|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ C_Watchdog_reset : 0|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ CAF : 0|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ Brake_Pressure : 0|8@1+ (0.392156862745098,0) [0|100] "perc" Vector__XXX
+
+BO_ 512 LAT_LON: 8 VCU
+ SG_ Longitude : 32|32@1- (1E-007,0) [-214.7483648|214.7483647] "�" Vector__XXX
+ SG_ Latitude : 0|32@1- (1E-007,0) [-214.7483648|214.7483647] "�" Vector__XXX
+
+BO_ 1641 Brake_Temperatures: 8 Vector__XXX
+ SG_ Brake_Temp_RR : 48|16@1+ (0.003204346,10) [10|219.99681511] "" Vector__XXX
+ SG_ Brake_Temp_RL : 32|16@1+ (0.003204346,10) [10|219.99681511] "" Vector__XXX
+ SG_ Brake_Temp_FR : 16|16@1+ (0.003204346,10) [10|219.99681511] "" Vector__XXX
+ SG_ Brake_Temp_FL : 0|16@1+ (0.003204346,10) [10|219.99681511] "캜" Vector__XXX
+
+BO_ 18 Lap_Time: 8 Vector__XXX
+ SG_ Laps_Time : 0|32@1- (1,0) [0|1.84467440737096E+019] "" Vector__XXX
+
+BO_ 66 State_Others: 3 Vector__XXX
+ SG_ GPS_OK : 23|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ Steering_Angle : 0|9@1- (0.6275,0) [-160.64|160.0125] "" Vector__XXX
+ SG_ LV_Voltage : 16|7@1+ (0.054,10) [10|16.858] "" Vector__XXX
+ SG_ VCU_State : 13|3@1- (1,-1) [-1|6] "" Vector__XXX
+ SG_ Brake_bias : 9|4@1+ (1,-8) [-8|7] "" Vector__XXX
+
+BO_ 64 Speed_Throttle_Brake_RPM: 8 Vector__XXX
+ SG_ RPM_SX : 29|13@1+ (1,-191) [-191|8000] "rpm" Vector__XXX
+ SG_ RPM_DX : 16|13@1+ (1,-191) [-191|8000] "rpm" Vector__XXX
+ SG_ Brk_Oil_Pressure_Rear : 56|7@1+ (1,0) [0|127] "" Vector__XXX
+ SG_ Brk_Oil_Pressure_Front : 49|7@1+ (1,0) [0|127] "" Vector__XXX
+ SG_ Speed : 42|7@1+ (1,0) [0|127] "km/h" Vector__XXX
+ SG_ Throttle_Limit : 8|8@1+ (0.392156862745098,0) [0|100] "perc" Vector__XXX
+ SG_ Throttle : 0|8@1+ (0.392156862745098,0) [0|100] "perc" Vector__XXX
+
+BO_ 1640 Potenziometer: 6 Vector__XXX
+ SG_ Potenziometer_Absorber_RR : 36|8@1+ (0.392156862745098,0) [0|100] "" Vector__XXX
+ SG_ Potenziometer_Absorber_RL : 28|8@1+ (0.392156862745098,0) [0|100] "" Vector__XXX
+ SG_ Potenziometer_Absorber_FR : 20|8@1+ (0.392156862745098,0) [0|100] "" Vector__XXX
+ SG_ Potenziometer_Absorber_FL : 12|8@1+ (0.392156862745098,0) [0|100] "" Vector__XXX
+
+BO_ 1639 Tyre_Temperature_Rear: 8 Vector__XXX
+ SG_ Tyre_Temp_RR_Mid : 50|10@1+ (0.09765625,10) [10|109.90234375] "" Vector__XXX
+ SG_ Tyre_Temp_RR_Int : 40|10@1+ (0.09765625,10) [10|109.90234375] "" Vector__XXX
+ SG_ Tyre_Temp_RR_Est : 30|10@1+ (0.09765625,10) [10|109.90234375] "" Vector__XXX
+ SG_ Tyre_Temp_RL_Mid : 20|10@1+ (0.09765625,10) [10|109.90234375] "" Vector__XXX
+ SG_ Tyre_Temp_RL_Int : 10|10@1+ (0.09765625,10) [10|109.90234375] "" Vector__XXX
+ SG_ Tyre_Temp_RL_Est : 0|10@1+ (0.09765625,10) [10|109.90234375] "" Vector__XXX
+
+BO_ 1638 Tyre_Temperature_Front: 8 Vector__XXX
+ SG_ Tyre_Temp_FR_Mid : 50|10@1+ (0.09765625,10) [10|109.90234375] "" Vector__XXX
+ SG_ Tyre_Temp_FR_Int : 40|10@1+ (0.09765625,10) [10|109.90234375] "" Vector__XXX
+ SG_ Tyre_Temp_FR_Est : 30|10@1+ (0.09765625,10) [10|109.90234375] "" Vector__XXX
+ SG_ Tyre_Temp_FL_Mid : 20|10@1+ (0.09765625,10) [10|109.90234375] "" Vector__XXX
+ SG_ Tyre_Temp_FL_Int : 10|10@1+ (0.09765625,10) [10|109.90234375] "" Vector__XXX
+ SG_ Tyre_Temp_FL_Est : 0|10@1+ (0.09765625,10) [10|109.90234375] "" Vector__XXX
+
+BO_ 34 PDM_Pumps: 1 Vector__XXX
+ SG_ Turn_ON : 0|1@1+ (1,0) [0|0] "" Vector__XXX
+
+BO_ 33 PDM_TSAC_Fan: 1 Vector__XXX
+ SG_ PDM_TSAC_Turn_ON : 0|1@1+ (1,0) [0|0] "" Vector__XXX
+
+BO_ 48 Rasp_power_off: 0 Vector__XXX
+
+BO_ 19 Dash_commands: 2 Dash
+ SG_ power_map : 13|2@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ point_of_interest : 10|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ map_mode : 11|2@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ CAF : 8|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ Selettore_Dx : 4|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ Selettore_Sx : 0|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ LC : 9|1@1+ (1,0) [0|0] "" Vector__XXX
+
+BO_ 17 Map_mode: 1 Vector__XXX
+ SG_ torque_map : 0|2@1+ (1,0) [0|0] "" Vector__XXX
+
+BO_ 16 CAF_OFF: 0 VCU
+
+BO_ 768 WarnError_grouped: 8 VCU
+ SG_ BMS_LV_CAN_Timeout : 29|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ APPS_Error : 28|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ Warning_Sx : 30|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ Warning_Dx : 38|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ Error_Dx : 14|14@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ Error_Sx : 0|14@1+ (1,0) [0|0] "" Vector__XXX
+
+BO_ 511 WarnError: 8 VCU
+ SG_ BMS_LV_CAN_Timeout : 29|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ APPS_Error : 28|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ F_Bleed_resistor_overload_Dx : 27|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ F_Bleed_resistor_overload : 13|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ E_internal_HW_Voltage_problem_Dx : 26|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ E_internal_HW_Voltage_problem : 12|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ B_ECode_timeout_error_Dx : 25|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ B_ECode_timeout_error : 11|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ A_SpeedActual_resolution_lim_Dx : 45|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ A_SpeedActual_resolution_lim : 37|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ A_Race_Away_detected_Dx : 24|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ A_Race_Away_detected : 10|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ _9_I_Peak_Dx : 44|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ _9_I_Peak : 36|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ _9_Critical_AC_Current_Dx : 23|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ _9_Critical_AC_Current : 9|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ _8_Vout_saturation_max_limit_Dx : 43|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ _8_Vout_saturation_max_limit : 35|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ _8_Mains_voltage_max_limit_Dx : 22|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ _8_Mains_voltage_max_limit : 8|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ _7_IGBT_temp_max_limit_Dx : 21|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ _7_IGBT_temp_max_limit : 7|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ _7_IGBT_temp_gt_87perc_Dx : 42|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ _7_IGBT_temp_gt_87perc : 34|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ _6_Motor_temp_max_limit_Dx : 20|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ _6_Motor_temp_max_limit : 6|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ _6_Motor_temp_gt_87perc_Dx : 41|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ _6_Motor_temp_gt_87perc : 33|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ _5_Mains_Voltage_min_limit_Dx : 19|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ _5_Mains_Voltage_min_limit : 5|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ _4_Feedback_signal_Dx : 18|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ _4_Feedback_signal : 4|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ _3_CAN_TimeOut_Dx : 17|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ _3_CAN_TimeOut : 3|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ _2_RFE_input_w_o_RUN_Dx : 40|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ _2_RFE_input_w_o_RUN : 32|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ _2_RFE_input_Dx : 16|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ _2_RFE_input : 2|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ _1_Special_CPU_fault_Dx : 39|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ _1_Special_CPU_fault : 31|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ _1_HW_Fault_Dx : 15|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ _1_HW_Fault : 1|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ _0_Parameter_conflict_Dx : 14|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ _0_Parameter_conflict : 0|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ _0_Eprom_read_Dx : 38|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ _0_Eprom_read : 30|1@1+ (1,0) [0|0] "" Vector__XXX
+
+BO_ 65 Temperatures: 8 VCU
+ SG_ Radiator_Temperature_OUT : 10|10@1+ (0.1,-10) [-10|92.3] "째C" Vector__XXX
+ SG_ Radiator_Temperature_IN : 0|10@1+ (0.1,-10) [-10|92.3] "째C" Vector__XXX
+ SG_ Inv_Sx_Temp : 20|10@1+ (0.1,-10) [-10|92.3] "째C" Vector__XXX
+ SG_ Inv_Dx_Temp : 30|10@1+ (0.1,-10) [-10|92.3] "째C" Vector__XXX
+ SG_ Eng_Sx_Temp : 40|11@1+ (0.07,-10) [-10|133.29] "째C" Vector__XXX
+ SG_ Eng_Dx_Temp : 51|11@1+ (0.07,-10) [-10|133.29] "째C" Vector__XXX
+
+BO_ 32 PDM_Cooling_Fan: 1 VCU
+ SG_ PDM_Cooling_Turn_ON : 0|1@1+ (1,0) [0|0] "" Vector__XXX
+
+BO_ 3 BMS_LV_error_msg: 3 Vector__XXX
+ SG_ BMS_LV_error_code : 16|8@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ OPCODE : 8|8@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ Response_Code : 0|8@1+ (1,0) [0|0] "" Vector__XXX
+
+BO_ 2 answer_16bit_0: 4 BMS_LV
+ SG_ Max_voltage m22 : 16|16@1+ (1,0) [0|0] "mV" Vector__XXX
+ SG_ Min_voltage m23 : 16|16@1+ (1,0) [0|0] "mV" Vector__XXX
+ SG_ BMS_LV_Status m24 : 16|16@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ OPCODE M : 8|8@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ Response_Code : 0|8@1+ (1,0) [0|0] "" Vector__XXX
+
+BO_ 1 answer_32bit: 6 Vector__XXX
+ SG_ Pack_voltage m20 : 16|32@1- (1,0) [0|0] "V" Vector__XXX
+ SG_ Pack_current m21 : 16|32@1- (1,0) [0|0] "A" Vector__XXX
+ SG_ SOC m26 : 16|32@1+ (1E-006,0) [0|4294.967295] "%" Vector__XXX
+ SG_ OPCODE M : 8|8@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ Response_Code : 0|8@1+ (1,0) [0|0] "" Vector__XXX
+
+BO_ 319 BMS_LV_req: 1 VCU
+ SG_ OPCODE : 0|8@1+ (1,0) [0|0] "" Vector__XXX
+
+BO_ 383 answer_16bit_1: 4 BMS_LV
+ SG_ BMS_LV_temperature m27 : 24|16@1- (0.1,0) [-3276.8|3276.7] "째C" Vector__XXX
+ SG_ n : 40|8@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ Cell_voltage m28 : 24|16@1+ (0.1,0) [0|0] "mV" Vector__XXX
+ SG_ PL : 16|8@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ OPCODE M : 8|8@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ Response_Code : 0|8@1+ (1,0) [0|0] "" Vector__XXX
+
+BO_ 368 IMU_SYNC: 8 Vector__XXX
+
+BO_ 1398 Zacc: 8 IMU
+ SG_ Acc_Zaxis : 32|16@1+ (0.000127465,-4.1768) [-4.1768|4.176618775] "g" Vector__XXX
+
+BO_ 128 Roll_Xacc: 8 IMU
+ SG_ Acc_Xaxis : 32|16@1+ (0.000127465,-4.1768) [-4.1768|4.176618775] "g" Vector__XXX
+ SG_ Roll_rate : 0|16@1+ (0.005,-163.84) [-163.84|163.835] "deg/s" Vector__XXX
+
+BO_ 112 Yaw_Yacc: 8 IMU
+ SG_ Acc_Yaxis : 32|16@1+ (0.000127465,-4.1768) [-4.1768|4.176618775] "g" Vector__XXX
+ SG_ Yaw_Rate : 0|16@1+ (0.005,-163.84) [-163.84|163.835] "deg/s" Vector__XXX
+
+
+
+CM_ BO_ 3221225472 "This is a message for not used signals, created by Vector CANdb++ DBC OLE DB Provider.";
+CM_ SG_ 3221225472 F_Bleeder_resistor_load_Dx "Ballast circuit > 87 % overloaded";
+CM_ SG_ 3221225472 E_ADC_measurement_problem_Dx "Problem of internal ADC voltages";
+CM_ SG_ 3221225472 D_I_Offset_problem_Dx "AC Current Offset detection fault";
+CM_ SG_ 3221225472 D_ADC_Sequencer_problem_Dx "Problem of the ADC Sequencer channels";
+CM_ SG_ 3221225472 C_Watchdog_reset_Dx "CPU Reset because of Watchdog detected";
+CM_ SG_ 3221225472 C_Tripzone_glitch_Dx "Tripzone triggered unintentional";
+CM_ SG_ 3221225472 B_Check_ecode_ID_0x94_Dx "Error with an ECode information at ID Register 0x94 detected";
+CM_ SG_ 3221225472 F_Bleeder_resistor_load "Ballast circuit > 87 % overloaded";
+CM_ SG_ 3221225472 E_ADC_measurement_problem "Problem of internal ADC voltages";
+CM_ SG_ 3221225472 D_ADC_Sequencer_problem "Problem of the ADC Sequencer channels";
+CM_ SG_ 3221225472 C_Tripzone_glitch "Tripzone triggered unintentional";
+CM_ SG_ 3221225472 B_Check_ecode_ID_0x94 "Error with an ECode information at ID Register 0x94 detected";
+CM_ SG_ 3221225472 D_I_Offset_problem "AC Current Offset detection fault";
+CM_ SG_ 3221225472 C_Watchdog_reset "CPU Reset because of Watchdog detected";
+CM_ SG_ 512 Longitude "Mandato dalla M150 e per questo in fixed point 7dps";
+CM_ SG_ 512 Latitude "Mandato dalla M150 e per questo in fixed point 7dps";
+CM_ BO_ 66 "VCU-BB-Angle-LV
+";
+CM_ SG_ 66 GPS_OK "Bool Value for detect if gps sensor is on or off";
+CM_ SG_ 19 point_of_interest "Used for set a point of interest for telemetry data. Event given by a pilot action";
+CM_ SG_ 768 BMS_LV_CAN_Timeout "Critical hardware error detected";
+CM_ SG_ 768 APPS_Error "Critical hardware error detected";
+CM_ SG_ 511 BMS_LV_CAN_Timeout "Critical hardware error detected";
+CM_ SG_ 511 APPS_Error "Critical hardware error detected";
+CM_ SG_ 511 E_internal_HW_Voltage_problem_Dx "Error beacuse of internal Voltage problem";
+CM_ SG_ 511 E_internal_HW_Voltage_problem "Error beacuse of internal Voltage problem";
+CM_ SG_ 511 B_ECode_timeout_error_Dx "Bad or missing ECode protocol";
+CM_ SG_ 511 B_ECode_timeout_error "Bad or missing ECode protocol";
+CM_ SG_ 511 A_SpeedActual_resolution_lim_Dx "Resolution range of the speed measurement exceeded";
+CM_ SG_ 511 A_SpeedActual_resolution_lim "Resolution range of the speed measurement exceeded";
+CM_ SG_ 511 A_Race_Away_detected_Dx "Spinning (without setpoint, wrong direction)";
+CM_ SG_ 511 A_Race_Away_detected "Spinning (without setpoint, wrong direction)";
+CM_ SG_ 511 _9_I_Peak_Dx "Overcurrent 200%
+";
+CM_ SG_ 511 _9_I_Peak "Overcurrent 200%
+";
+CM_ SG_ 511 _9_Critical_AC_Current_Dx "Overcurrent or strong oscillating current detected";
+CM_ SG_ 511 _9_Critical_AC_Current "Overcurrent or strong oscillating current detected";
+CM_ SG_ 511 _8_Vout_saturation_max_limit_Dx "Limit of existing voltage output reached";
+CM_ SG_ 511 _8_Vout_saturation_max_limit "Limit of existing voltage output reached";
+CM_ SG_ 511 _8_Mains_voltage_max_limit_Dx "Power voltage > 1.8 x UN (digital) or above DC-Bus max limit (analogue)";
+CM_ SG_ 511 _8_Mains_voltage_max_limit "Power voltage > 1.8 x UN (digital) or above DC-Bus max limit (analogue)";
+CM_ SG_ 511 _7_IGBT_temp_max_limit_Dx "Output stage temperature too high";
+CM_ SG_ 511 _7_IGBT_temp_max_limit "Output stage temperature too high";
+CM_ SG_ 511 _7_IGBT_temp_gt_87perc_Dx "T-igbt > 87 % vom Limit";
+CM_ SG_ 511 _7_IGBT_temp_gt_87perc "T-igbt > 87 % vom Limit";
+CM_ SG_ 511 _6_Motor_temp_max_limit_Dx "Motor temperature too high";
+CM_ SG_ 511 _6_Motor_temp_max_limit "Motor temperature too high";
+CM_ SG_ 511 _6_Motor_temp_gt_87perc_Dx "T-motor > (I-red-TM oder 93 % von M-Temp)";
+CM_ SG_ 511 _6_Motor_temp_gt_87perc "T-motor > (I-red-TM oder 93 % von M-Temp)";
+CM_ SG_ 511 _5_Mains_Voltage_min_limit_Dx "Power voltage missing (digital) or below DC-Bus min limit (analogue)";
+CM_ SG_ 511 _5_Mains_Voltage_min_limit "Power voltage missing (digital) or below DC-Bus min limit (analogue)";
+CM_ SG_ 511 _4_Feedback_signal_Dx "Bad or missing feedback signal";
+CM_ SG_ 511 _4_Feedback_signal "Bad or missing feedback signal";
+CM_ SG_ 511 _3_CAN_TimeOut_Dx "CAN TimeOut Time exceeded";
+CM_ SG_ 511 _3_CAN_TimeOut "CAN TimeOut Time exceeded";
+CM_ SG_ 511 _2_RFE_input_w_o_RUN_Dx "Safety circuit not present (without RUN input active)";
+CM_ SG_ 511 _2_RFE_input_w_o_RUN "Safety circuit not present (without RUN input active)";
+CM_ SG_ 511 _2_RFE_input_Dx "Safety circuit not present (With RUN input active)";
+CM_ SG_ 511 _2_RFE_input "Safety circuit not present (With RUN input active)";
+CM_ SG_ 511 _1_Special_CPU_fault_Dx "RUN input with jitter or EMI problems";
+CM_ SG_ 511 _1_Special_CPU_fault "RUN input with jitter or EMI problems";
+CM_ SG_ 511 _1_HW_Fault_Dx "Critical hardware error detected";
+CM_ SG_ 511 _1_HW_Fault "Critical hardware error detected";
+CM_ SG_ 511 _0_Parameter_conflict_Dx "Parameters are from different device type";
+CM_ SG_ 511 _0_Parameter_conflict "Parameters are from different device type";
+CM_ SG_ 511 _0_Eprom_read_Dx "Reading from Eprom defective";
+CM_ SG_ 511 _0_Eprom_read "Reading from Eprom defective";
+CM_ BO_ 2 "INFO BMS LV
+";
+CM_ BO_ 1 "INFO BMS LV
+
+";
+CM_ SG_ 383 PL "Payload (DATA) length in bytes";
+CM_ BO_ 368 "Per configurare l'IMU, da non utilizzare da nessuna parte nel bus";
+BA_DEF_  "MultiplexExtEnabled" ENUM  "No","Yes";
+BA_DEF_  "BusType" STRING ;
+BA_DEF_DEF_  "MultiplexExtEnabled" "No";
+BA_DEF_DEF_  "BusType" "";
+BA_ "BusType" "CAN";
+VAL_ 66 VCU_State -2 "Inverter_Error" 3 "Ready2Drive" 2 "TS_Ready" 1 "TS_Starting" 0 "Start" -1 "Initializing" ;
+VAL_ 19 power_map 2 "POWER" 1 "NORMAL" 0 "ECO" ;
+VAL_ 17 torque_map 2 "POWER" 1 "NORMAL" 0 "ECO" ;
+VAL_ 3 OPCODE 26 "Request SOC" 25 "Request lifetime counter" 24 "Request online status" 23 "Request battery pack min voltage" 22 "Request battery pack max voltage" 21 "Request battery pack current" 20 "Request battery pack voltage" 18 "Request ALL events" 17 "Request newest events" 28 "Request voltages" 27 "Request temperatures" ;
+VAL_ 2 BMS_LV_Status 155 "Fault" 151 "Idle" 150 "Regeneration" 147 "Discharging" 146 "Fully Charged" 145 "Charging" ;
+VAL_ 2 OPCODE 26 "Request SOC" 25 "Request lifetime counter" 24 "Request online status" 23 "Request battery pack min voltage" 22 "Request battery pack max voltage" 21 "Request battery pack current" 20 "Request battery pack voltage" 18 "Request ALL events" 17 "Request newest events" 28 "Request voltages" 27 "Request temperatures" ;
+VAL_ 1 OPCODE 26 "Request SOC" 25 "Request lifetime counter" 24 "Request online status" 23 "Request battery pack min voltage" 22 "Request battery pack max voltage" 21 "Request battery pack current" 20 "Request battery pack voltage" 18 "Request ALL events" 17 "Request newest events" 28 "Request voltages" 27 "Request temperatures" ;
+VAL_ 319 OPCODE 26 "Request SOC" 25 "Request lifetime counter" 24 "Request online status" 23 "Request battery pack min voltage" 22 "Request battery pack max voltage" 21 "Request battery pack current" 20 "Request battery pack voltage" 18 "Request ALL events" 17 "Request newest events" 28 "Request voltages" 27 "Request temperatures" ;
+VAL_ 383 OPCODE 26 "Request SOC" 25 "Request lifetime counter" 24 "Request online status" 23 "Request battery pack min voltage" 22 "Request battery pack max voltage" 21 "Request battery pack current" 20 "Request battery pack voltage" 18 "Request ALL events" 17 "Request newest events" 28 "Request voltages" 27 "Request temperatures" ;
+SIG_VALTYPE_ 18 Laps_Time : 1;
+SIG_VALTYPE_ 1 Pack_voltage : 1;
+SIG_VALTYPE_ 1 Pack_current : 1;
+
