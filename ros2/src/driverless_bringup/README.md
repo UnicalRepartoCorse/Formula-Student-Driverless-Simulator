@@ -313,6 +313,11 @@ Poi aprite **Ubuntu** (menu Start → Ubuntu 24.04, o il Terminale di Windows): 
 | 3b | `perception:=true cones_source:=perception rviz:=true` | percezione | vera |
 | 4 | `cones_source:=perception odom_source:=ekf rviz:=true` | percezione | EKF |
 
+Sensori simulati di FSDS (PC con buone prestazioni)
+Con la localizzazione accesa (strati 2a, 2b, 4), di default l’adattatore fsds_sensor_adapter ricava velocità ruote e yaw rate dalla posa vera di FSDS (sensor_source:=ground_truth), con rumore aggiunto. Serve sui PC che fanno girare FSDS a circa 10 fps: lì la fisica avanza di 1/30 s per frame mentre i timestamp avanzano del tempo reale del frame, e GSS e IMU di FSDS risultano circa 3 volte troppo veloci rispetto all’orologio di ROS.
+Su un PC che fa girare FSDS a circa 30 fps i due tempi coincidono e si usano direttamente i sensori simulati di FSDS (GSS e IMU), come i sensori veri sulla vettura:
+ros2 launch driverless_bringup sim.launch.py odom_source:=ekf sensor_source:=fsds rviz:=true
+
 **Senza rete mirrored (passo 2.5)** il bridge va lanciato a parte con l’IP di Windows. Prima controllate come si chiama l’argomento dell’indirizzo:
 
 ```bash
