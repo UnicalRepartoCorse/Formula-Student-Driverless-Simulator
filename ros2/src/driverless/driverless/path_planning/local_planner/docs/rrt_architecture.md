@@ -61,7 +61,7 @@ Lavora in frame veicolo: origine nel punto di riferimento dell'auto, x in avanti
    - con `goal_terminals`, la fine del path è la **posa d'arrivo** meno costosa su una trasversale 0.3 m oltre la fine della centerline, una ogni `terminal_spacing` (0.25 m) entro `sample_radius_centerline`, con l'heading della pista. Alla scelta si aggiunge `terminal_lateral_weight·(scostamento laterale)²` (0.3 s/m²), che tiene l'arrivo al centro: all'orizzonte la pista successiva non è nota;
    - `terminal_mode='end'`: la posa d'arrivo si prova solo quando un passo (arco o biarc) raggiunge l'ultimo nodo; se nessun biarc dalla posa corrente è libero, arco fino a un nodo intermedio e biarc da lì (`finish`: all'ingresso della S il biarc diretto toccava un cono). `'direct'` la prova da ogni posa;
    - se lo shortcut resta bloccato (da una posa con l'heading nuovo nessun arco né biarc è possibile), secondo tentativo **ancorato**: ogni passo finisce sulla posa originale di un nodo (biarc compatibile con l'arco successivo, oppure l'arco dell'albero verso il nodo successivo, preso così com'è), quindi un passo esiste sempre e nel caso peggiore il risultato coincide con la catena originale. Prima si restituiva la catena originale, ondulata e con κ fino a κmax;
-   - con `corridor_check` ogni arco dello shortcut resta entro `sample_radius_centerline` + 0.1 m dalla centerline, così non esce tra due coni dello stesso lato (lo stesso controllo vale per la catena dell'albero, al punto 6);
+   - con `corridor_check` ogni arco dello shortcut resta entro `sample_radius_centerline` + 0.1 m dalla centerline, così non esce tra due coni dello stesso lato (lo stesso controllo vale per la catena dell'albero, al punto 6). I punti prima dell'inizio della centerline, cioè dietro il suo primo punto e più vicini a quello che agli altri, non contano: alla partenza la centerline può iniziare 2.5 m davanti all'auto;
    - `shortcut_centerline` (spento) aggancia invece il path alla centerline quando è fattibile.
 
    Ogni arco dello shortcut rispetta κmax, Δκ e collisione. Il path restituito è una lista di `(x, y, θ, κ)` ogni ≤ `path_resolution`, con il costo; `RRTStar.on_terminal` dice se finisce su una posa d'arrivo. `_arc_connect` accetta |κ| fino a κmax + 1e-9: gli archi di `_steer` saturati a κmax, ricalcolati dalla corda, escono fino a 1e-14 oltre il limite e senza tolleranza il 55% veniva scartato (shortcut bloccato nel tornante, log 18:13).
@@ -105,7 +105,7 @@ c(κ, l) = l · ( 1/v(κ) + w · (κ/κmax)² ),   v(κ) = min(v_max, √(μ·g/
 6. **Stitching:** taglio del tratto già percorso (`_trim_published_path`: tutto ciò che precede, lungo il path, il punto `trim_behind` (3.0 m) dietro il più vicino all'auto), rimozione della coda sostituita, aggiunta del nuovo tratto. `published_path_global` e `published_states` restano allineati.
 7. Pubblicazione di `/planning/trajectory` (al CoG) e dei marker.
 
-Fine giro: quando l'auto rivede almeno `min_start_reencounter` (2) dei coni visti al primo frame, dopo averli persi tutti, la memoria dei coni si azzera e il replan riparte; il nodo pubblica `True` su `lap_topic`.
+Fine giro: quando l'auto ripassa dalla posa di partenza (entro `lap_gate_half_width` di lato, nel verso di partenza) dopo almeno `lap_min_travel` metri, la memoria dei coni si azzera e il replan riparte; il nodo pubblica `True` su `lap_topic`.
 
 ### Parametri ROS
 
@@ -149,7 +149,8 @@ Default in `driverless/path_planning/local_planner/rrt_node.yaml` (unica fonte, 
 | `trim_behind` | 3.0 | m di path pubblicato tenuti dietro l'auto |
 | `goal_line_half_width` | 2.0 | m, metà larghezza della goal line |
 | `plan_rate` | 10.0 | Hz del timer di planning, letto all'avvio |
-| `min_start_reencounter` | 2 | coni di partenza da rivedere per il fine giro |
+| `lap_min_travel` | 30.0 | m percorsi prima che il passaggio dal via conti come giro |
+| `lap_gate_half_width` | 3.0 | m, metà larghezza del traguardo |
 | `odom_topic`, `control_command_topic`, `trajectory_topic`, `lap_topic`, `viz_topic` | vedi YAML | topic di odometria, comando (solo log), traiettoria, fine giro e RViz |
 
 `RRTStar` ha default propri, in parte diversi (`max_iter` 500, `step_size` 1.0, `max_steering_angle` 0.4, `wheelbase` 1.5, `max_kappa_rate` 0.4, `path_resolution` 0.1, `v_max` 7.0, `terminal_lateral_weight` 1.0, `shortcut` False): il valutatore e i test li impostano esplicitamente.

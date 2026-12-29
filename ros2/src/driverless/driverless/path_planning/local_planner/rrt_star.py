@@ -698,11 +698,15 @@ class RRTStar:
 
     def _in_corridor(self,pts) -> bool:
         """True se tutti i punti stanno entro sample_radius_centerline dalla centerline (la zona che
-        l'RRT campiona): lo shortcut non deve uscire dalla pista passando tra due coni."""
+        l'RRT campiona): lo shortcut non deve uscire dalla pista passando tra due coni. I punti prima
+        dell'inizio della centerline non contano: alla partenza puo' iniziare 2.5 m davanti all'auto."""
         if not self.corridor_check or self._cl_tree is None:
             return True
-        d,_ = self._cl_tree.query(np.array([(p[0],p[1]) for p in pts]))
-        return float(np.max(d)) <= self.sample_radius_centerline + 0.1
+        xy = np.array([(p[0],p[1]) for p in pts])
+        d,i = self._cl_tree.query(xy)
+        cl = self._cl_tree.data
+        before = (i == 0) & ((xy - cl[0]) @ (cl[min(1,len(cl) - 1)] - cl[0]) < 0)
+        return bool(np.all(before | (d <= self.sample_radius_centerline + 0.1)))
 
     def _shortcut(self,nodes: List[Node],anchored: bool = False):
         """

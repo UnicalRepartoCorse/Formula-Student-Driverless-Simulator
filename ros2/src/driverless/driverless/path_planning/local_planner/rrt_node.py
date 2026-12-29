@@ -92,13 +92,11 @@ class RRTNode(Node):
         # la ripartenza si prende sul path che l'auto sta seguendo, non solo sull'ultimo piano
         self.published_states = []
 
-        # --- Multi-lap detection (start-cone re-encounter) ---
-        # Salva i primi coni visti come riferimento di partenza.
-        # Quando il veicolo si allontana (nessun cono di partenza visibile)
-        # e poi li ri-incontra, significa che ha completato un giro.
-        self._start_cone_keys: set = set()     # chiavi dei coni visti al primo frame
-        self._start_cones_captured: bool = False  # True dopo il primo salvataggio
-        self._left_start_zone: bool = False       # True quando nessun cono di partenza è più visibile
+        # --- Fine giro: passaggio dal traguardo, la retta per la posa di partenza e normale a lei ---
+        self._start_pose = None      # (x, y, cos, sin) al primo frame con coni
+        self._gate_prev = None       # ultima posizione nel frame della partenza
+        self._lap_travel = 0.0       # m percorsi dall'ultimo passaggio
+        self._lap_done = False       # letto e azzerato dal timer di planning
 
         # --- Subscribers & Publishers ---
         cone_qos = QoSProfile(depth=10, durability=DurabilityPolicy.TRANSIENT_LOCAL, reliability=ReliabilityPolicy.RELIABLE)
@@ -208,6 +206,32 @@ class RRTNode(Node):
         self.car_x = msg.pose.pose.position.x - lr * self._cos_yaw
         self.car_y = msg.pose.pose.position.y - lr * self._sin_yaw
         self._car_speed = math.hypot(msg.twist.twist.linear.x, msg.twist.twist.linear.y)
+        self._update_lap()
+
+    def _update_lap(self):
+        """
+        Giro completato = traguardo superato nel verso di partenza dopo almeno lap_min_travel metri.
+        Il ri-incontro dei coni di partenza contava giri mai fatti dove la pista ripassa vicino al via, e
+        nessun giro sulle piste cosi' piccole che quei coni restano sempre visibili (prove del 2026-12-22).
+        """
+        if self._start_pose is None:
+            return
+        x0, y0, c, s = self._start_pose
+        dx, dy = self.car_x - x0, self.car_y - y0
+        x, y = c * dx + s * dy, -s * dx + c * dy
+        prev, self._gate_prev = self._gate_prev, (x, y)
+        if prev is None:
+            return
+        step = math.hypot(x - prev[0], y - prev[1])
+        if step > 5.0 and math.hypot(x, y) < 1.0:   # auto riportata al via (reset del simulatore)
+            self._lap_travel = 0.0
+            return
+        self._lap_travel += step
+        if prev[0] < 0.0 <= x and self._lap_travel > self.cfg.lap_min_travel:
+            y_gate = prev[1] - prev[0] * (y - prev[1]) / (x - prev[0])
+            if abs(y_gate) < self.cfg.lap_gate_half_width:
+                self._lap_travel = 0.0
+                self._lap_done = True
 
     def cones_callback(self, msg: Track):
         self.last_track_msg = msg
@@ -271,47 +295,23 @@ class RRTNode(Node):
 
         lx_coords = [c[0] for c in all_local_cones]
 
-        # 2. Chiave arrotondata per robustezza float e set dei coni attualmente visibili
+        # 2. Chiave arrotondata per robustezza float
         def cone_key(gx, gy): return (round(gx, 1), round(gy, 1))
 
-        current_visible_keys = set()
-        for gx, gy in global_blue_cones + global_yellow_cones:
-            current_visible_keys.add(cone_key(gx, gy))
-
-        # ---- LOGICA MULTI-GIRO (ri-incontro coni di partenza) ----
-        # Fase 1: al primo frame con coni, salva i coni visibili come riferimento.
-        # Serve per far ripartire il plan. Ovvero quando vede NUOVI coni, se visti al giro precedente non sono nuovi
-        if not self._start_cones_captured and current_visible_keys:
-            self._start_cone_keys = current_visible_keys.copy()
-            self._start_cones_captured = True
-            self.get_logger().info(
-                f"Salvati {len(self._start_cone_keys)} coni di partenza come riferimento giro.")
-
-        elif self._start_cones_captured and not self._left_start_zone:
-            # Fase 2: controlla se il veicolo si è allontanato dalla zona di partenza
-            # (nessun cono di partenza è più nel raggio di visibilità)
-            overlap = current_visible_keys & self._start_cone_keys
-            if len(overlap) == 0:
-                self._left_start_zone = True
-                self.get_logger().info(
-                    "Zona di partenza lasciata — inizio monitoraggio per completamento giro.")
-
-        elif self._left_start_zone:
-            # Fase 3: controlla se il veicolo rivede i coni di partenza
-            overlap = current_visible_keys & self._start_cone_keys
-            if len(overlap) >= self.cfg.min_start_reencounter:
-                self.get_logger().info(
-                    f"Giro completato! Ri-incontrati {len(overlap)} coni di partenza. Reset memoria coni.")
-                # Reset solo della memoria dei coni — il path e il goal restano
-                # intatti per garantire continuità. Il replan avverrà naturalmente
-                # perché i contatori azzerati triggerano should_replan = True.
-                self.seen_blue_keys.clear()
-                self.seen_yellow_keys.clear()
-                self.n_blue_at_last_plan = 0
-                self.n_yellow_at_last_plan = 0
-                # Reset multi-lap: pronto per il prossimo giro
-                self._left_start_zone = False
-                self.lap_pub.publish(Bool(data=True))
+        # ---- LOGICA MULTI-GIRO (passaggio dal traguardo, vedi _update_lap) ----
+        if self._start_pose is None:
+            self._start_pose = (self.car_x, self.car_y, self._cos_yaw, self._sin_yaw)
+        if self._lap_done:
+            self._lap_done = False
+            self.get_logger().info("Giro completato! Traguardo superato. Reset memoria coni.")
+            # Reset solo della memoria dei coni — il path e il goal restano
+            # intatti per garantire continuità. Il replan avverrà naturalmente
+            # perché i contatori azzerati triggerano should_replan = True.
+            self.seen_blue_keys.clear()
+            self.seen_yellow_keys.clear()
+            self.n_blue_at_last_plan = 0
+            self.n_yellow_at_last_plan = 0
+            self.lap_pub.publish(Bool(data=True))
 
         # Aggiorna i coni visti cumulativamente
         for gx, gy in global_blue_cones:   self.seen_blue_keys.add(cone_key(gx, gy))

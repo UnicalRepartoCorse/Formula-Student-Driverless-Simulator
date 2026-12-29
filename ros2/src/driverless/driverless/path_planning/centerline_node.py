@@ -21,7 +21,7 @@ from nav_msgs.msg import Path, Odometry
 from geometry_msgs.msg import PoseStamped
 from visualization_msgs.msg import Marker, MarkerArray
 from std_msgs.msg import ColorRGBA
-from fs_msgs.msg import Track
+from fs_msgs.msg import Cone, Track
 
 
 # ---------------------------------------------------------------------------
@@ -246,11 +246,13 @@ class CenterlineNode(Node):
         Callback dei coni: converte il messaggio Track nella lista interna.
 
         Riceve fs_msgs/Track che contiene un array di coni (track).
-        Estrae solo i coni blu e gialli (quelli che definiscono i bordi della
+        Estrae i coni blu e gialli (quelli che definiscono i bordi della
         pista) e li salva come lista di tuple (x, y, colore).
 
-        I coni arancioni (start/finish) vengono ignorati intenzionalmente
-        perché non contribuiscono alla definizione della larghezza pista.
+        I coni arancioni grandi (start/finish) stanno sui bordi al posto di
+        blu e gialli: prendono il colore del cono più vicino. Senza, al via
+        resta un buco di 5-10 m, oltre max_progression_step. I piccoli
+        vengono ignorati.
 
         Parametri:
             msg: fs_msgs/Track dal simulatore.
@@ -261,7 +263,12 @@ class CenterlineNode(Node):
                 cones.append((c.location.x, c.location.y, self.BLUE))
             elif c.color == self.YELLOW:
                 cones.append((c.location.x, c.location.y, self.YELLOW))
-        # I coni arancioni (big_orange / orange) vengono ignorati intenzionalmente
+        sides = list(cones)
+        for c in msg.track:
+            if c.color == Cone.ORANGE_BIG and sides:
+                x, y = c.location.x, c.location.y
+                nearest = min(sides, key=lambda s: math.hypot(s[0] - x, s[1] - y))
+                cones.append((x, y, nearest[2]))
         self._cones = cones
         self._cones_frame = 'fsds/map'
 

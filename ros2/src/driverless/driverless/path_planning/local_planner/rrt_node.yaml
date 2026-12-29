@@ -72,7 +72,8 @@ rrt_path_planner:
     plan_rate: 10.0                   # Hz del timer di planning (letto all'avvio)
 
     # --- Fine giro ---
-    min_start_reencounter: 2          # coni di partenza da rivedere per confermare il giro
+    lap_min_travel: 30.0              # m da percorrere prima che il passaggio dal via conti come giro
+    lap_gate_half_width: 3.0          # m, meta' larghezza del traguardo, centrato sulla posa di partenza
 
     # --- Topic ---
     centerline_topic: /track/centerline
