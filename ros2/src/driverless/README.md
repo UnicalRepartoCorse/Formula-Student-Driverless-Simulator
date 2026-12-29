@@ -95,6 +95,23 @@ ros2 run driverless global_node
 # per seguirla dall'avvio: ros2 run driverless pure_pursuit --ros-args -p path_topic:=/planning/global_trajectory
 ```
 
+### Prova e analisi su più piste
+`track_test.py` prova local e global planner su tutte le piste di `maps/layouts`, tranne acceleration e skidpad. Avvia da solo simulatore, bridge e nodi: chiudi prima quelli aperti a mano. Se il simulatore è già aperto deve essere su `customMap`. Per ogni pista aspetta 3 giri sulla raceline, poi carica la successiva. Se un giro supera i 120 s riporta l'auto al via; dopo 5 reset passa oltre.
+
+```bash
+source /opt/ros/jazzy/setup.bash; cd ros2; source install/setup.bash
+
+python3 src/driverless/testing/track_test.py                  # tutte: 41 piste, circa 5 ore
+python3 src/driverless/testing/track_test.py track_2 fsg19    # solo alcune
+python3 src/driverless/testing/track_test.py --laps 4 --max-progression-step 5.5   # opzioni, elenco con --help
+
+# Analisi delle piste superate: tempi local e global, coni, errore dalla raceline, tempi di calcolo
+python3 src/driverless/testing/track_report.py                # ultima prova
+python3 src/driverless/testing/track_report.py ~/driverless_logs/track_test_<data>_<ora>
+```
+
+Risultati in `~/driverless_logs/track_test_<data>_<ora>/`: `results.csv`, `da_rivedere.txt` (piste fallite, o superate con coni toccati o più di 1 m di errore sulla raceline) e i log di ogni pista. Ctrl-C ferma la prova e conserva le piste già finite.
+
 ---
 
 ## 4. Visualizzazione su RViz2
