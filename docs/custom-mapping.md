@@ -13,6 +13,12 @@ Paste the absolute path to your map in the text field that showed up and run the
 
 To load a new map, restart the simulator and give it a new absolute path to the new map.
 
+### As entries of the main menu
+`python maps/install_layouts.py` converts every `../maps/layouts` track and adds it by name to the "Level" drop down, and makes the custom map world 1.5 times larger (300 x 375 m) so that every track fits inside the tire wall (only for the packaged fsds-v2.2.0 for Windows).
+While `customMap` is open, writing another path (for example `../../../CustomMaps/fsg19.csv`) in `CustomMaps/next_track.txt` loads that track without a restart.
+Restart the simulator afterwards. Run it again after adding or changing a layout, with the simulator closed.
+To get the original menu back, delete `FSOnline/Content/Paks/FSOnline-Layouts_P.pak` from the simulator folder.
+
 ### From command line
 
 When launching the simulator executable, add the absolute path to the map as a command line argument:
